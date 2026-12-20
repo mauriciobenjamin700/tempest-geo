@@ -1,0 +1,5524 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Reference: EventPublisher, LivePositionStore and TrafficAggregator.">
+      
+      
+      
+        <link rel="canonical" href="https://mauriciobenjamin700.github.io/tempest-geo/en/reference/live/">
+      
+      
+        <link rel="prev" href="../routing/">
+      
+      
+        <link rel="next" href="../trip-intent/">
+      
+      
+        
+          <link rel="alternate" href="../../../reference/live/" hreflang="pt">
+        
+          <link rel="alternate" href="./" hreflang="en">
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Traffic and live position - tempest-geo</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="deep-purple">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#traffic-and-live-position" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="tempest-geo" class="md-header__button md-logo" aria-label="tempest-geo" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            tempest-geo
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Traffic and live position
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="deep-purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="deep-purple"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../reference/live/" hreflang="pt" class="md-select__link">
+              Português (BR)
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English (US)
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mauriciobenjamin700/tempest-geo" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mauriciobenjamin700/tempest-geo
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="tempest-geo" class="md-nav__button md-logo" aria-label="tempest-geo" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    tempest-geo
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mauriciobenjamin700/tempest-geo" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mauriciobenjamin700/tempest-geo
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../brazil/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Brazil map and municipalities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../distance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distance and geometry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../geocoding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geocoding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../map-matching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Map matching and quality
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Routing and OSRM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../live/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Traffic and live position
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../trip-intent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trip intent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Recipes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../recipes/django/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Django
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../from-sdk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coming from tempest-fastapi-sdk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../brazil/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Brazil
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../geometry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distance and geometry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../geocoding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geocoding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../map-matching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Map matching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Traffic and live position
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Traffic and live position
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geopublisher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest_geo.publisher
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.publisher.EventPublisher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EventPublisher
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EventPublisher">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.publisher.EventPublisher.publish" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        publish
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geolive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest_geo.live
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.LIVE_POSITION_MAX_CLOCK_SKEW" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LIVE_POSITION_MAX_CLOCK_SKEW
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_KEY_PREFIX" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_LIVE_POSITION_KEY_PREFIX
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_TTL_SECONDS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_LIVE_POSITION_TTL_SECONDS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_INTERVAL_SECONDS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_LIVE_POSITION_INTERVAL_SECONDS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_MIN_DISTANCE_M" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_LIVE_POSITION_MIN_DISTANCE_M
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_EVENT" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_LIVE_POSITION_EVENT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_CLEARED_EVENT" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_LIVE_POSITION_CLEARED_EVENT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.AudienceResolver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AudienceResolver
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.EtaTargetsResolver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EtaTargetsResolver
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.LivePositionSchema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LivePositionSchema
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="LivePositionSchema">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.live.LivePositionSchema.coordinate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        coordinate
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.LiveEtaSchema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LiveEtaSchema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.LivePositionEventSchema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LivePositionEventSchema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.LivePositionStore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LivePositionStore
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="LivePositionStore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.live.LivePositionStore.latest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        latest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.live.LivePositionStore.publish" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        publish
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.live.LivePositionStore.clear" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clear
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geotraffic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest_geo.traffic
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.DEFAULT_TRAFFIC_EVENT" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_TRAFFIC_EVENT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.DEFAULT_TRAFFIC_SNAPSHOT_KEY" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_TRAFFIC_SNAPSHOT_KEY
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TRAFFIC_MIN_DEVICES_FLOOR" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TRAFFIC_MIN_DEVICES_FLOOR
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAudienceResolver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrafficAudienceResolver
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficDimensionsResolver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrafficDimensionsResolver
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.DEFAULT_TRAFFIC_PRIVACY" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_TRAFFIC_PRIVACY
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficPrivacy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrafficPrivacy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficEdgeSchema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrafficEdgeSchema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficSnapshotSchema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrafficSnapshotSchema
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="TrafficSnapshotSchema">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficSnapshotSchema.within" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        within
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficSnapshotStore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrafficSnapshotStore
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="TrafficSnapshotStore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficSnapshotStore.save" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        save
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficSnapshotStore.load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        load
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.InMemoryTrafficSnapshotStore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InMemoryTrafficSnapshotStore
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="InMemoryTrafficSnapshotStore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.InMemoryTrafficSnapshotStore.save" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        save
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.InMemoryTrafficSnapshotStore.load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        load
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.RedisTrafficSnapshotStore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RedisTrafficSnapshotStore
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RedisTrafficSnapshotStore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.RedisTrafficSnapshotStore.save" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        save
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.RedisTrafficSnapshotStore.load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        load
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrafficAggregator
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="TrafficAggregator">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator.active_trips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        active_trips
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator.add_position" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        add_position
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator.end_trip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        end_trip
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator.process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        process
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator.snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        snapshot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator.quality_snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        quality_snapshot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator.flush" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        flush
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trip-intent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trip intent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geopublisher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest_geo.publisher
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.publisher.EventPublisher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EventPublisher
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EventPublisher">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.publisher.EventPublisher.publish" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        publish
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geolive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest_geo.live
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.LIVE_POSITION_MAX_CLOCK_SKEW" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LIVE_POSITION_MAX_CLOCK_SKEW
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_KEY_PREFIX" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_LIVE_POSITION_KEY_PREFIX
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_TTL_SECONDS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_LIVE_POSITION_TTL_SECONDS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_INTERVAL_SECONDS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_LIVE_POSITION_INTERVAL_SECONDS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_MIN_DISTANCE_M" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_LIVE_POSITION_MIN_DISTANCE_M
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_EVENT" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_LIVE_POSITION_EVENT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_CLEARED_EVENT" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_LIVE_POSITION_CLEARED_EVENT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.AudienceResolver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AudienceResolver
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.EtaTargetsResolver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EtaTargetsResolver
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.LivePositionSchema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LivePositionSchema
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="LivePositionSchema">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.live.LivePositionSchema.coordinate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        coordinate
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.LiveEtaSchema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LiveEtaSchema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.LivePositionEventSchema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LivePositionEventSchema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.live.LivePositionStore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LivePositionStore
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="LivePositionStore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.live.LivePositionStore.latest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        latest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.live.LivePositionStore.publish" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        publish
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.live.LivePositionStore.clear" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clear
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geotraffic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest_geo.traffic
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.DEFAULT_TRAFFIC_EVENT" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_TRAFFIC_EVENT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.DEFAULT_TRAFFIC_SNAPSHOT_KEY" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_TRAFFIC_SNAPSHOT_KEY
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TRAFFIC_MIN_DEVICES_FLOOR" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TRAFFIC_MIN_DEVICES_FLOOR
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAudienceResolver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrafficAudienceResolver
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficDimensionsResolver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrafficDimensionsResolver
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.DEFAULT_TRAFFIC_PRIVACY" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_TRAFFIC_PRIVACY
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficPrivacy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrafficPrivacy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficEdgeSchema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrafficEdgeSchema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficSnapshotSchema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrafficSnapshotSchema
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="TrafficSnapshotSchema">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficSnapshotSchema.within" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        within
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficSnapshotStore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrafficSnapshotStore
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="TrafficSnapshotStore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficSnapshotStore.save" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        save
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficSnapshotStore.load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        load
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.InMemoryTrafficSnapshotStore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InMemoryTrafficSnapshotStore
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="InMemoryTrafficSnapshotStore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.InMemoryTrafficSnapshotStore.save" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        save
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.InMemoryTrafficSnapshotStore.load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        load
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.RedisTrafficSnapshotStore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RedisTrafficSnapshotStore
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RedisTrafficSnapshotStore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.RedisTrafficSnapshotStore.save" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        save
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.RedisTrafficSnapshotStore.load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        load
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TrafficAggregator
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="TrafficAggregator">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator.active_trips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        active_trips
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator.add_position" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        add_position
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator.end_trip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        end_trip
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator.process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        process
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator.snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        snapshot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator.quality_snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        quality_snapshot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.traffic.TrafficAggregator.flush" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        flush
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="traffic-and-live-position">Traffic and live position<a class="headerlink" href="#traffic-and-live-position" title="Permanent link">&para;</a></h1>
+<p>Generated from the docstrings. Back to the <a href="../">reference index</a>.</p>
+<h2 id="tempest_geopublisher"><code>tempest_geo.publisher</code><a class="headerlink" href="#tempest_geopublisher" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>The one method the live and traffic modules need from a broker.</p>
+<p>:class:<code>~tempest_geo.live.LivePositionStore</code> and
+:class:<code>~tempest_geo.traffic.TrafficAggregator</code> only ever <em>publish</em>: one
+JSON object, to one channel, under an event name. They never subscribe,
+stream or own a connection. So instead of importing a server-sent-events
+broker (which lives with the web framework), they take anything with that
+one method.</p>
+<p><code>tempest-fastapi-sdk</code>'s <code>SSEBroker</code> satisfies :class:<code>EventPublisher</code>
+as it is. In a Django project or a script, a class with an <code>async def
+publish(self, channel, data, *, event=None)</code> that writes to Channels, to
+Redis pub/sub or to a list in a test is enough.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="tempest_geo.publisher.EventPublisher" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">EventPublisher</span>
+
+
+<a href="#tempest_geo.publisher.EventPublisher" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.Protocol">Protocol</span></code></p>
+
+
+
+        <p>Delivers one JSON object to one channel, under an event name.</p>
+<p>The two required parameters are positional-only, so an implementation
+may name them as it likes (the SDK's <code>SSEBroker</code> and a Redis client
+do not agree on names), and the method may be an <code>async def</code>: a
+coroutine is an :class:<code>~collections.abc.Awaitable</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.publisher.EventPublisher.publish" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">publish</span>
+
+
+<a href="#tempest_geo.publisher.EventPublisher.publish" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">publish</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">channel</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">data</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="o">/</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">event</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Awaitable</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Publish <code>data</code> to every subscriber of <code>channel</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>channel</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Target channel (usually a user id).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>data</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="object">object</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The JSON object to deliver.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>event</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The event name the subscriber listens for.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="collections.abc.Awaitable">Awaitable</span>[None]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Awaitable[None]: Resolves once the event is handed over.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="tempest_geolive"><code>tempest_geo.live</code><a class="headerlink" href="#tempest_geolive" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Live position: receive, throttle, keep the latest and deliver to an audience.</p>
+<p>The glue a service otherwise writes by hand over <code>cache</code> + <code>sse</code> + <code>geo</code>
+every time someone moves and others watch — a driver on a trip, a courier on
+a delivery, a vehicle in a fleet:</p>
+<ul>
+<li>:class:<code>LivePositionSchema</code> — what the moving device sends, validated:
+  coordinates in range, <code>recorded_at</code> timezone-aware and not in the future
+  (beyond :data:<code>LIVE_POSITION_MAX_CLOCK_SKEW</code>).</li>
+<li>:class:<code>LivePositionStore</code> — keeps <strong>only the latest</strong> position per
+  channel in Redis, with a TTL, and decides whether a new one is worth
+  keeping (<code>min_interval_seconds</code> throttle, <code>min_distance_m</code> movement).
+  An accepted position is published on an
+  :class:<code>~tempest_geo.publisher.EventPublisher</code> (<code>tempest-fastapi-sdk</code>'s
+  <code>SSEBroker</code> is one) to the recipients an
+  <code>audience</code> callback names, optionally with each recipient's ETA to their
+  own target point.</li>
+</ul>
+<p>Who may see a position is never this package's decision. Without an <code>audience</code>
+the store refuses to take a broker at all, so "deliver to everyone" cannot
+happen by omission. <code>redis</code> is never imported here: the store takes the
+client, like every Redis store this package ships.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.live.LIVE_POSITION_MAX_CLOCK_SKEW" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">LIVE_POSITION_MAX_CLOCK_SKEW</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.live.LIVE_POSITION_MAX_CLOCK_SKEW" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">LIVE_POSITION_MAX_CLOCK_SKEW</span><span class="p">:</span> <span class="n">Final</span><span class="p">[</span><span class="n">timedelta</span><span class="p">]</span> <span class="o">=</span> <span class="n">timedelta</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">seconds</span><span class="o">=</span><span class="mi">30</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>How far in the future <code>recorded_at</code> may be before it is refused.</p>
+<p>A phone's clock drifts a few seconds from the server's; refusing anything
+strictly ahead of <code>now</code> would drop honest positions. Thirty seconds
+absorbs that drift and still refuses a timestamp that is plainly wrong.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.live.DEFAULT_LIVE_POSITION_KEY_PREFIX" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">DEFAULT_LIVE_POSITION_KEY_PREFIX</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_KEY_PREFIX" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">DEFAULT_LIVE_POSITION_KEY_PREFIX</span><span class="p">:</span> <span class="n">Final</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'geo:live'</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>First segment of every Redis key :class:<code>LivePositionStore</code> writes.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.live.DEFAULT_LIVE_POSITION_TTL_SECONDS" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">DEFAULT_LIVE_POSITION_TTL_SECONDS</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_TTL_SECONDS" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">DEFAULT_LIVE_POSITION_TTL_SECONDS</span><span class="p">:</span> <span class="n">Final</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">300</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>How long the latest position lives without a new one: five minutes.</p>
+<p>Long enough to survive a tunnel or a dead zone, short enough that a phone
+that stopped sending (app killed, trip abandoned without :meth:<code>clear</code>)
+stops showing a stale marker on its own.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.live.DEFAULT_LIVE_POSITION_INTERVAL_SECONDS" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">DEFAULT_LIVE_POSITION_INTERVAL_SECONDS</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_INTERVAL_SECONDS" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">DEFAULT_LIVE_POSITION_INTERVAL_SECONDS</span><span class="p">:</span> <span class="n">Final</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">5.0</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Least time between two accepted positions on one channel.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.live.DEFAULT_LIVE_POSITION_MIN_DISTANCE_M" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">DEFAULT_LIVE_POSITION_MIN_DISTANCE_M</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_MIN_DISTANCE_M" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">DEFAULT_LIVE_POSITION_MIN_DISTANCE_M</span><span class="p">:</span> <span class="n">Final</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">10.0</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Least movement, in meters, for a new position to be accepted.</p>
+<p>About the accuracy of a phone GPS in the open: below it, the "movement" is
+mostly noise.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.live.DEFAULT_LIVE_POSITION_EVENT" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">DEFAULT_LIVE_POSITION_EVENT</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_EVENT" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">DEFAULT_LIVE_POSITION_EVENT</span><span class="p">:</span> <span class="n">Final</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'live_position'</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>SSE event name of an accepted position.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.live.DEFAULT_LIVE_POSITION_CLEARED_EVENT" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">DEFAULT_LIVE_POSITION_CLEARED_EVENT</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.live.DEFAULT_LIVE_POSITION_CLEARED_EVENT" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">DEFAULT_LIVE_POSITION_CLEARED_EVENT</span><span class="p">:</span> <span class="n">Final</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="s2">"live_position_cleared"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>SSE event name :meth:<code>LivePositionStore.clear</code> sends to the audience.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.live.AudienceResolver" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">AudienceResolver</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.live.AudienceResolver" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">AudienceResolver</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="n">Awaitable</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]]]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Maps a channel id to the SSE channels (usually user ids) that may see it.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.live.EtaTargetsResolver" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">EtaTargetsResolver</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.live.EtaTargetsResolver" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">EtaTargetsResolver</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">Awaitable</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Coordinate</span><span class="p">]]</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Maps a channel id to each recipient's target point (<code>{user_id: point}</code>).</p>
+
+    </div>
+
+</div>
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="tempest_geo.live.LivePositionSchema" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">LivePositionSchema</span>
+
+
+<a href="#tempest_geo.live.LivePositionSchema" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="tempest_common.schemas.BaseSchema">BaseSchema</span></code></p>
+
+
+
+        <p>One position reported by a moving device.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionSchema.lat">lat</span></code></td>
+            <td>
+                  <code><span title="tempest_common.fields.LatitudeField">LatitudeField</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Latitude in decimal degrees, within [-90, 90].</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionSchema.lng">lng</span></code></td>
+            <td>
+                  <code><span title="tempest_common.fields.LongitudeField">LongitudeField</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Longitude in decimal degrees, within [-180, 180].</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionSchema.accuracy_m">accuracy_m</span></code></td>
+            <td>
+                  <code><span title="tempest_common.fields.NonNegativeFloatField">NonNegativeFloatField</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Horizontal accuracy radius reported by the device, in
+meters.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionSchema.speed_kmh">speed_kmh</span></code></td>
+            <td>
+                  <code><span title="tempest_common.fields.NonNegativeFloatField">NonNegativeFloatField</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Ground speed, in km/h.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionSchema.heading">heading</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Direction of travel in degrees clockwise from true north,
+within [0, 360).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionSchema.recorded_at">recorded_at</span></code></td>
+            <td>
+                  <code><span title="pydantic.AwareDatetime">AwareDatetime</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When the device took the fix. Timezone-aware; refused
+when more than :data:<code>LIVE_POSITION_MAX_CLOCK_SKEW</code> ahead of the
+server clock.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="tempest_geo.live.LivePositionSchema.coordinate" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">coordinate</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#tempest_geo.live.LivePositionSchema.coordinate" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">coordinate</span><span class="p">:</span> <span class="n">Coordinate</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the position as a :class:<code>Coordinate</code>.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>Coordinate</code></td>            <td>
+                  <code><a class="autorefs autorefs-internal" title="Coordinate (tempest_geo.schemas.Coordinate)" href="../geometry/#tempest_geo.schemas.Coordinate">Coordinate</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>lat</code>/<code>lng</code> as <code>latitude</code>/<code>longitude</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="tempest_geo.live.LiveEtaSchema" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">LiveEtaSchema</span>
+
+
+<a href="#tempest_geo.live.LiveEtaSchema" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="tempest_common.schemas.BaseSchema">BaseSchema</span></code></p>
+
+
+
+        <p>Distance and time from the live position to one recipient's target.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LiveEtaSchema.target">target</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Coordinate (tempest_geo.schemas.Coordinate)" href="../geometry/#tempest_geo.schemas.Coordinate">Coordinate</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The recipient's target point (a boarding stop, a door).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LiveEtaSchema.distance_km">distance_km</span></code></td>
+            <td>
+                  <code><span title="tempest_common.fields.NonNegativeFloatField">NonNegativeFloatField</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Road distance to the target, in kilometers.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LiveEtaSchema.duration_minutes">duration_minutes</span></code></td>
+            <td>
+                  <code><span title="tempest_common.fields.NonNegativeFloatField">NonNegativeFloatField</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Travel time to the target, in minutes.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LiveEtaSchema.source">source</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"osrm"</code> (or whatever the routing backend stamps) when the
+matrix answered; <code>"heuristic"</code> when there is no backend or it
+failed and :func:<code>~tempest_geo.estimate_travel</code>
+stood in.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="tempest_geo.live.LivePositionEventSchema" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">LivePositionEventSchema</span>
+
+
+<a href="#tempest_geo.live.LivePositionEventSchema" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="tempest_common.schemas.BaseSchema">BaseSchema</span></code></p>
+
+
+
+        <p>The SSE payload one recipient gets for an accepted position.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionEventSchema.channel_id">channel_id</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The channel (trip, delivery, vehicle) the position
+belongs to.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionEventSchema.position">position</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="LivePositionSchema (tempest_geo.live.LivePositionSchema)" href="#tempest_geo.live.LivePositionSchema">LivePositionSchema</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The accepted position.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionEventSchema.eta">eta</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="LiveEtaSchema (tempest_geo.live.LiveEtaSchema)" href="#tempest_geo.live.LiveEtaSchema">LiveEtaSchema</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>This recipient's ETA to their own target, when the store was
+given <code>eta_targets</code> and the recipient has a target.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="tempest_geo.live.LivePositionStore" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">LivePositionStore</span>
+
+
+<a href="#tempest_geo.live.LivePositionStore" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Latest position per channel in Redis, delivered to a resolved audience.</p>
+<p>Takes the client rather than a manager: pass
+<code>AsyncRedisManager.client_proxy</code> when the store is built before the
+lifespan runs, or <code>AsyncRedisManager.client</code> once inside.</p>
+<p>The acceptance check reads the previous position and then writes the new
+one, two round trips with no lock between them. Two positions for the
+same channel arriving at the same instant can both pass the throttle;
+that costs one extra event, never a wrong position, and a channel has a
+single sender in the use this is built for.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionStore.key_prefix">key_prefix</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>First segment of every key.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionStore.ttl_seconds">ttl_seconds</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Lifetime of the latest position.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionStore.min_interval_seconds">min_interval_seconds</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Throttle between accepted positions.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionStore.min_distance_m">min_distance_m</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Least movement for a position to be accepted.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionStore.event_name">event_name</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>SSE event name of an accepted position.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionStore.cleared_event_name">cleared_event_name</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>SSE event name :meth:<code>clear</code> sends.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.live.LivePositionStore.mode">mode</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="TravelModeEnum (tempest_geo.enums.TravelModeEnum)" href="../geometry/#tempest_geo.enums.TravelModeEnum">TravelModeEnum</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Travel mode of the ETA.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.live.LivePositionStore.latest" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">latest</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_geo.live.LivePositionStore.latest" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">latest</span><span class="p">(</span><span class="n">channel_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LivePositionSchema</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the latest accepted position of <code>channel_id</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>channel_id</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The channel.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="LivePositionSchema (tempest_geo.live.LivePositionSchema)" href="#tempest_geo.live.LivePositionSchema">LivePositionSchema</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>LivePositionSchema | None: The position, or <code>None</code> when there</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="LivePositionSchema (tempest_geo.live.LivePositionSchema)" href="#tempest_geo.live.LivePositionSchema">LivePositionSchema</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>is none (never sent, cleared, or expired).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.live.LivePositionStore.publish" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">publish</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_geo.live.LivePositionStore.publish" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">publish</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">channel_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="n">LivePositionSchema</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Keep <code>position</code> as the latest of <code>channel_id</code> when it is worth it.</p>
+<p>Refused, in order, when: it is not newer than the stored one
+(<code>recorded_at</code> not after it — a late or replayed fix); less than
+<code>min_interval_seconds</code> of server time passed since the last
+accepted one; it moved less than <code>min_distance_m</code>. A position
+refused for distance still renews the TTL, so a sender standing at a
+stop does not vanish. An accepted position is written with the TTL
+and, with a broker, delivered to the audience.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>channel_id</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The channel (trip, delivery, vehicle).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>position</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="LivePositionSchema (tempest_geo.live.LivePositionSchema)" href="#tempest_geo.live.LivePositionSchema">LivePositionSchema</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The reported position.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>bool</code></td>            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether the position was accepted.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.live.LivePositionStore.clear" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">clear</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_geo.live.LivePositionStore.clear" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">clear</span><span class="p">(</span><span class="n">channel_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>End tracking of <code>channel_id</code>: forget the position, tell the audience.</p>
+<p>Call it when the trip (delivery, shift) ends. The latest position is
+deleted at once instead of lingering until the TTL, and, with a
+broker, every recipient gets :attr:<code>cleared_event_name</code> with
+<code>{"channel_id": ...}</code> so the client removes the marker.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>channel_id</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The channel.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="tempest_geotraffic"><code>tempest_geo.traffic</code><a class="headerlink" href="#tempest_geotraffic" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Anonymous traffic from fleet GPS: speed per road, k-anonymous by construction.</p>
+<p>:class:<code>TrafficAggregator</code> takes live positions per device, puts them on a
+:class:<code>~tempest_geo.RoadGraph</code> with
+:func:<code>~tempest_geo.match_to_roads</code>, and keeps, per directed
+edge, the speed samples of a sliding window. What leaves it is a
+:class:<code>TrafficSnapshotSchema</code>: median speed and distinct-device count per
+edge, only for edges at least <code>min_devices</code> devices drove in the window.</p>
+<p>The privacy rules (LGPD) are code here, each one with a test:</p>
+<ul>
+<li><strong>Start and end of every trip are cut.</strong> A position within
+  <code>trim_radius_m</code> of where the trip started is dropped on arrival. A
+  position is only aggregated once the device is <code>trim_radius_m</code> away from
+  it, and whatever is still waiting when the trip ends (explicitly or by
+  silence) is dropped, so the last stretch never counts.</li>
+<li><strong>k-anonymity.</strong> An edge is published only with <code>min_devices</code> distinct
+  devices in the window (<code>&gt;= 2</code>; default 5). The count is a lower bound by
+  construction (see :class:<code>TrafficPrivacy</code>), never an over-count.</li>
+<li><strong>No individual trace persisted or exposed.</strong> Raw positions live in
+  process memory only until they are released or dropped; the store and the
+  SSE event get the snapshot and nothing else.</li>
+<li><strong>Map-matching quality only in aggregate</strong> (<code>quality=</code>): each released
+  stretch is folded at once into fixed-size counters of a window cell;
+  nothing per trip is kept, and a cell is published with k devices (see
+  :mod:<code>~tempest_geo.match_quality</code>).</li>
+<li><strong>Device ids only as rotating hashes.</strong> The raw id is never kept: trips
+  are keyed by an HMAC under a secret that exists only in this process, and
+  each speed sample carries an HMAC of that and the edge under a salt that
+  rotates every window and is forgotten after it, so samples of two edges
+  cannot be linked to each other, nor across windows.</li>
+</ul>
+<p>One aggregator per process, and it must see every position of a device: the
+trip state is in memory. With several workers each one sees part of the
+fleet; each counts fewer devices, so the split under-reports and never
+publishes an edge below <code>k</code>. Readers on any worker read the snapshot from a
+shared :class:<code>TrafficSnapshotStore</code> (:class:<code>RedisTrafficSnapshotStore</code>).</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.traffic.DEFAULT_TRAFFIC_EVENT" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">DEFAULT_TRAFFIC_EVENT</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.DEFAULT_TRAFFIC_EVENT" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">DEFAULT_TRAFFIC_EVENT</span><span class="p">:</span> <span class="n">Final</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'traffic_updated'</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>SSE event name :meth:<code>TrafficAggregator.flush</code> sends after a new snapshot.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.traffic.DEFAULT_TRAFFIC_SNAPSHOT_KEY" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">DEFAULT_TRAFFIC_SNAPSHOT_KEY</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.DEFAULT_TRAFFIC_SNAPSHOT_KEY" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">DEFAULT_TRAFFIC_SNAPSHOT_KEY</span><span class="p">:</span> <span class="n">Final</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="s2">"geo:traffic:snapshot"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Redis key :class:<code>RedisTrafficSnapshotStore</code> writes the snapshot under.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.traffic.TRAFFIC_MIN_DEVICES_FLOOR" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">TRAFFIC_MIN_DEVICES_FLOOR</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.TRAFFIC_MIN_DEVICES_FLOOR" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">TRAFFIC_MIN_DEVICES_FLOOR</span><span class="p">:</span> <span class="n">Final</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">2</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Least <code>min_devices</code> accepted: one device per edge is not anonymity.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.traffic.TrafficAudienceResolver" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">TrafficAudienceResolver</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.TrafficAudienceResolver" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">TrafficAudienceResolver</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="p">[],</span> <span class="n">Awaitable</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Answers the SSE channels (usually user ids) told that traffic changed.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.traffic.TrafficDimensionsResolver" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">TrafficDimensionsResolver</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.TrafficDimensionsResolver" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">TrafficDimensionsResolver</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="o">...</span><span class="p">,</span> <span class="n">Awaitable</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Dependency answering a trip's coarse quality dimensions, or <code>None</code>.</p>
+<p>Given to <code>tempest-fastapi-sdk</code>'s
+<code>make_live_position_router(traffic_dimensions=...)</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.traffic.DEFAULT_TRAFFIC_PRIVACY" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">DEFAULT_TRAFFIC_PRIVACY</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.DEFAULT_TRAFFIC_PRIVACY" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">DEFAULT_TRAFFIC_PRIVACY</span><span class="p">:</span> <span class="n">Final</span><span class="p">[</span><span class="n">TrafficPrivacy</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">TrafficPrivacy</span><span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>k 5, 5-minute window, 200 m trim, 5-minute trip gap, 50 m accuracy.</p>
+
+    </div>
+
+</div>
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="tempest_geo.traffic.TrafficPrivacy" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">TrafficPrivacy</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.TrafficPrivacy" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>The privacy and cleaning rules of a :class:<code>TrafficAggregator</code>.</p>
+<p>The distinct-device count of an edge is taken per salt epoch (each epoch
+is <code>window_seconds</code> long and has its own salt) and the window's count
+is the <strong>largest</strong> of the epochs it overlaps: hashes of two epochs never
+match, so adding them would count a device twice; the maximum can only
+under-count.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficPrivacy.min_devices">min_devices</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>k of k-anonymity: an edge is published only when
+this many distinct devices drove it in the window.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficPrivacy.window_seconds">window_seconds</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Sliding window of the snapshot, and the life
+of each hash salt.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficPrivacy.trim_radius_m">trim_radius_m</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Positions this close to the start of a trip,
+or to where the device is when the trip ends, are never
+aggregated.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficPrivacy.trip_gap_seconds">trip_gap_seconds</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Silence after which a device's trip is
+over (its pending stretch is dropped) and the next position
+starts a new one.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficPrivacy.max_accuracy_m">max_accuracy_m</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Positions reporting a worse <code>accuracy_m</code>
+are dropped.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficPrivacy.max_speed_kmh">max_speed_kmh</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A position implying a faster move from the
+previous kept one is an outlier and is dropped; speed samples
+above it are discarded.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficPrivacy.min_edge_coverage_m">min_edge_coverage_m</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Least distance driven on an edge for a
+pass to become a speed sample.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="tempest_geo.traffic.TrafficEdgeSchema" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">TrafficEdgeSchema</span>
+
+
+<a href="#tempest_geo.traffic.TrafficEdgeSchema" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="tempest_common.schemas.BaseSchema">BaseSchema</span></code></p>
+
+
+
+        <p>Traffic on one directed road edge in the window.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficEdgeSchema.edge_id">edge_id</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>:meth:<code>RoadGraph.edge_key</code> — the edge <code>id</code>, with a
+trailing <code>~</code> when driven against its drawing order.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficEdgeSchema.start">start</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Coordinate (tempest_geo.schemas.Coordinate)" href="../geometry/#tempest_geo.schemas.Coordinate">Coordinate</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Where the directed edge starts.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficEdgeSchema.end">end</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Coordinate (tempest_geo.schemas.Coordinate)" href="../geometry/#tempest_geo.schemas.Coordinate">Coordinate</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Where it ends.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficEdgeSchema.speed_kmh">speed_kmh</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Median of the speed samples.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficEdgeSchema.devices">devices</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Distinct devices in the window (a lower bound), at
+least the aggregator's <code>min_devices</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficEdgeSchema.speed_limit_kmh">speed_limit_kmh</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The edge's numeric <code>maxspeed</code> tag,
+when it has one.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="tempest_geo.traffic.TrafficSnapshotSchema" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">TrafficSnapshotSchema</span>
+
+
+<a href="#tempest_geo.traffic.TrafficSnapshotSchema" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="tempest_common.schemas.BaseSchema">BaseSchema</span></code></p>
+
+
+
+        <p>What the aggregator publishes: the k-anonymous edges of a window.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficSnapshotSchema.generated_at">generated_at</span></code></td>
+            <td>
+                  <code><span title="datetime.datetime">datetime</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When the snapshot was computed;
+<code>None</code> in the empty answer the router gives before any
+snapshot was published (or after the last one expired).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficSnapshotSchema.window_seconds">window_seconds</span></code></td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Length of the window it covers.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficSnapshotSchema.min_devices">min_devices</span></code></td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The k it was published under.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficSnapshotSchema.edges">edges</span></code></td>
+            <td>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="TrafficEdgeSchema (tempest_geo.traffic.TrafficEdgeSchema)" href="#tempest_geo.traffic.TrafficEdgeSchema">TrafficEdgeSchema</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Edges with at least <code>min_devices</code>
+devices.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficSnapshotSchema.quality">quality</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MatchQualitySnapshotSchema (tempest_geo.match_quality.MatchQualitySnapshotSchema)" href="../map-matching/#tempest_geo.match_quality.MatchQualitySnapshotSchema">MatchQualitySnapshotSchema</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The map-matching
+quality of the last closed quality window, when the aggregator
+measures it (<code>quality=</code>). Served by
+<code>tempest-fastapi-sdk</code>'s <code>make_match_quality_router</code>;
+:meth:<code>within</code> leaves it out.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.traffic.TrafficSnapshotSchema.within" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">within</span>
+
+
+<a href="#tempest_geo.traffic.TrafficSnapshotSchema.within" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">within</span><span class="p">(</span><span class="n">bbox</span><span class="p">:</span> <span class="n">BoundingBox</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TrafficSnapshotSchema</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The same snapshot restricted to edges with an end inside <code>bbox</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>bbox</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="BoundingBox (tempest_geo.schemas.BoundingBox)" href="../geometry/#tempest_geo.schemas.BoundingBox">BoundingBox</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The area.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>TrafficSnapshotSchema</code></td>            <td>
+                  <code><a class="autorefs autorefs-internal" title="TrafficSnapshotSchema (tempest_geo.traffic.TrafficSnapshotSchema)" href="#tempest_geo.traffic.TrafficSnapshotSchema">TrafficSnapshotSchema</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A copy with the matching edges and no</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td></td>            <td>
+                  <code><a class="autorefs autorefs-internal" title="TrafficSnapshotSchema (tempest_geo.traffic.TrafficSnapshotSchema)" href="#tempest_geo.traffic.TrafficSnapshotSchema">TrafficSnapshotSchema</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>quality</code> (city-wide, read from its own route).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="tempest_geo.traffic.TrafficSnapshotStore" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">TrafficSnapshotStore</span>
+
+
+<a href="#tempest_geo.traffic.TrafficSnapshotStore" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.Protocol">Protocol</span></code></p>
+
+
+
+        <p>Where the published snapshot lives for readers on any worker.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.traffic.TrafficSnapshotStore.save" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">save</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.TrafficSnapshotStore.save" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">save</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">snapshot</span><span class="p">:</span> <span class="n">TrafficSnapshotSchema</span><span class="p">,</span> <span class="n">ttl_seconds</span><span class="p">:</span> <span class="nb">int</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Replace the snapshot.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>snapshot</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="TrafficSnapshotSchema (tempest_geo.traffic.TrafficSnapshotSchema)" href="#tempest_geo.traffic.TrafficSnapshotSchema">TrafficSnapshotSchema</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The new snapshot.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>ttl_seconds</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How long it stays readable without a newer one.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.traffic.TrafficSnapshotStore.load" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">load</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.TrafficSnapshotStore.load" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">load</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">TrafficSnapshotSchema</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the current snapshot.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="TrafficSnapshotSchema (tempest_geo.traffic.TrafficSnapshotSchema)" href="#tempest_geo.traffic.TrafficSnapshotSchema">TrafficSnapshotSchema</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The snapshot, or <code>None</code> when there is none (or it expired).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="tempest_geo.traffic.InMemoryTrafficSnapshotStore" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">InMemoryTrafficSnapshotStore</span>
+
+
+<a href="#tempest_geo.traffic.InMemoryTrafficSnapshotStore" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>A :class:<code>TrafficSnapshotStore</code> in this process (tests, one worker).</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.traffic.InMemoryTrafficSnapshotStore.save" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">save</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.InMemoryTrafficSnapshotStore.save" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">save</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">snapshot</span><span class="p">:</span> <span class="n">TrafficSnapshotSchema</span><span class="p">,</span> <span class="n">ttl_seconds</span><span class="p">:</span> <span class="nb">int</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Replace the snapshot.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>snapshot</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="TrafficSnapshotSchema (tempest_geo.traffic.TrafficSnapshotSchema)" href="#tempest_geo.traffic.TrafficSnapshotSchema">TrafficSnapshotSchema</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The new snapshot.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>ttl_seconds</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seconds it stays readable.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.traffic.InMemoryTrafficSnapshotStore.load" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">load</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.InMemoryTrafficSnapshotStore.load" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">load</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">TrafficSnapshotSchema</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the snapshot while it is fresh.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="TrafficSnapshotSchema (tempest_geo.traffic.TrafficSnapshotSchema)" href="#tempest_geo.traffic.TrafficSnapshotSchema">TrafficSnapshotSchema</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>TrafficSnapshotSchema | None: The snapshot, or <code>None</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="tempest_geo.traffic.RedisTrafficSnapshotStore" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">RedisTrafficSnapshotStore</span>
+
+
+<a href="#tempest_geo.traffic.RedisTrafficSnapshotStore" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>A :class:<code>TrafficSnapshotStore</code> over an async Redis client, one key.</p>
+<p>Takes the client, like every Redis store this package ships; nothing here
+imports <code>redis</code>. Only the snapshot is written — no position, no trip,
+no hash.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.RedisTrafficSnapshotStore.key">key</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The Redis key.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.traffic.RedisTrafficSnapshotStore.save" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">save</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.RedisTrafficSnapshotStore.save" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">save</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">snapshot</span><span class="p">:</span> <span class="n">TrafficSnapshotSchema</span><span class="p">,</span> <span class="n">ttl_seconds</span><span class="p">:</span> <span class="nb">int</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Write the snapshot as JSON with <code>ex=ttl_seconds</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>snapshot</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="TrafficSnapshotSchema (tempest_geo.traffic.TrafficSnapshotSchema)" href="#tempest_geo.traffic.TrafficSnapshotSchema">TrafficSnapshotSchema</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The new snapshot.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>ttl_seconds</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seconds it stays readable.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.traffic.RedisTrafficSnapshotStore.load" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">load</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.RedisTrafficSnapshotStore.load" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">load</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">TrafficSnapshotSchema</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Read and validate the snapshot.</p>
+<p>A value that does not validate is logged (key only) and treated as
+absent; the next flush overwrites it.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="TrafficSnapshotSchema (tempest_geo.traffic.TrafficSnapshotSchema)" href="#tempest_geo.traffic.TrafficSnapshotSchema">TrafficSnapshotSchema</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>TrafficSnapshotSchema | None: The snapshot, or <code>None</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="tempest_geo.traffic.TrafficAggregator" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">TrafficAggregator</span>
+
+
+<a href="#tempest_geo.traffic.TrafficAggregator" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Speed per road from fleet positions, published only k-anonymously.</p>
+<p>Feed it with :meth:<code>add_position</code> (every position of every device), end
+trips with :meth:<code>end_trip</code> when known, and call :meth:<code>flush</code>
+periodically (every 30-60 s): it releases what is far enough behind each
+device, matches it to the roads, expires silent trips, and saves the new
+snapshot to the store, telling the SSE audience.</p>
+<p>:meth:<code>add_position</code> and :meth:<code>process</code> are synchronous CPU work with no
+await inside, so under asyncio they never interleave.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficAggregator.graph">graph</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="RoadGraph (tempest_geo.road_graph.RoadGraph)" href="../map-matching/#tempest_geo.road_graph.RoadGraph">RoadGraph</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The road network.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficAggregator.privacy">privacy</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="TrafficPrivacy
+
+
+  
+      dataclass
+   (tempest_geo.traffic.TrafficPrivacy)" href="#tempest_geo.traffic.TrafficPrivacy">TrafficPrivacy</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The rules.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficAggregator.match_options">match_options</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="RoadMatchOptions
+
+
+  
+      dataclass
+   (tempest_geo.map_matching.RoadMatchOptions)" href="../map-matching/#tempest_geo.map_matching.RoadMatchOptions">RoadMatchOptions</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Map-matching tuning.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficAggregator.event_name">event_name</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>SSE event name of an update.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="tempest_geo.traffic.TrafficAggregator.active_trips" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">active_trips</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.TrafficAggregator.active_trips" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">active_trips</span><span class="p">:</span> <span class="nb">int</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Trips currently held in memory.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>int</code></td>            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How many devices have an open trip.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.traffic.TrafficAggregator.add_position" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">add_position</span>
+
+
+<a href="#tempest_geo.traffic.TrafficAggregator.add_position" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">add_position</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">device_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">position</span><span class="p">:</span> <span class="n">LivePositionSchema</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">dimensions</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Take one position of a device.</p>
+<p>Dropped (answer <code>False</code>) when: <code>accuracy_m</code> is worse than
+<code>max_accuracy_m</code>; it is not newer than the previous one; it
+implies a move faster than <code>max_speed_kmh</code>; or it is within
+<code>trim_radius_m</code> of where the trip started. A position after
+<code>trip_gap_seconds</code> of silence ends the previous trip (its pending
+stretch is dropped) and starts a new one.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>device_id</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The device (vehicle, phone). Hashed at once.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>position</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="LivePositionSchema (tempest_geo.live.LivePositionSchema)" href="#tempest_geo.live.LivePositionSchema">LivePositionSchema</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The position.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>dimensions</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Coarse values of the
+quality dimensions declared in <code>MatchQualityOptions</code>
+(<code>{"os": "android"}</code>) for this device's trip; the latest
+given applies to the whole trip. <code>None</code> keeps them.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>bool</code></td>            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Whether it was kept for aggregation.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When <code>dimensions</code> is given without <code>quality=</code>, or
+names an undeclared dimension or a value out of bounds.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.traffic.TrafficAggregator.end_trip" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">end_trip</span>
+
+
+<a href="#tempest_geo.traffic.TrafficAggregator.end_trip" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">end_trip</span><span class="p">(</span><span class="n">device_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>End a device's trip now (the trip, delivery or shift is over).</p>
+<p>What is still pending and within <code>trim_radius_m</code> of the last
+position is dropped; the rest is aggregated. The trip state is
+forgotten.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>device_id</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The device.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.traffic.TrafficAggregator.process" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">process</span>
+
+
+<a href="#tempest_geo.traffic.TrafficAggregator.process" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">process</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Release, match and aggregate what is far enough behind each device.</p>
+<p>Also ends trips silent for <code>trip_gap_seconds</code>, prunes samples
+older than the window and forgets salts no sample can use.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>int</code></td>            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Positions aggregated in this call.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.traffic.TrafficAggregator.snapshot" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">snapshot</span>
+
+
+<a href="#tempest_geo.traffic.TrafficAggregator.snapshot" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">snapshot</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">TrafficSnapshotSchema</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The k-anonymous edges of the current window.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>TrafficSnapshotSchema</code></td>            <td>
+                  <code><a class="autorefs autorefs-internal" title="TrafficSnapshotSchema (tempest_geo.traffic.TrafficSnapshotSchema)" href="#tempest_geo.traffic.TrafficSnapshotSchema">TrafficSnapshotSchema</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Edges with at least <code>min_devices</code></p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+<td></td>            <td>
+                  <code><a class="autorefs autorefs-internal" title="TrafficSnapshotSchema (tempest_geo.traffic.TrafficSnapshotSchema)" href="#tempest_geo.traffic.TrafficSnapshotSchema">TrafficSnapshotSchema</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>distinct devices, sorted by <code>edge_id</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.traffic.TrafficAggregator.quality_snapshot" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">quality_snapshot</span>
+
+
+<a href="#tempest_geo.traffic.TrafficAggregator.quality_snapshot" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">quality_snapshot</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">MatchQualitySnapshotSchema</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The map-matching quality of the last closed quality window.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MatchQualitySnapshotSchema (tempest_geo.match_quality.MatchQualitySnapshotSchema)" href="../map-matching/#tempest_geo.match_quality.MatchQualitySnapshotSchema">MatchQualitySnapshotSchema</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>MatchQualitySnapshotSchema | None: The k-anonymous aggregate</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MatchQualitySnapshotSchema (tempest_geo.match_quality.MatchQualitySnapshotSchema)" href="../map-matching/#tempest_geo.match_quality.MatchQualitySnapshotSchema">MatchQualitySnapshotSchema</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>(empty before the first window closed); <code>None</code> without</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="MatchQualitySnapshotSchema (tempest_geo.match_quality.MatchQualitySnapshotSchema)" href="../map-matching/#tempest_geo.match_quality.MatchQualitySnapshotSchema">MatchQualitySnapshotSchema</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>quality=</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.traffic.TrafficAggregator.flush" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">flush</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_geo.traffic.TrafficAggregator.flush" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">flush</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">TrafficSnapshotSchema</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Process, publish the snapshot to the store and tell the audience.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+<th>Name</th>          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+<td><code>TrafficSnapshotSchema</code></td>            <td>
+                  <code><a class="autorefs autorefs-internal" title="TrafficSnapshotSchema (tempest_geo.traffic.TrafficSnapshotSchema)" href="#tempest_geo.traffic.TrafficSnapshotSchema">TrafficSnapshotSchema</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The snapshot just published.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../routing/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Routing">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Routing
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../trip-intent/" class="md-footer__link md-footer__link--next" aria-label="Next: Trip intent">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Trip intent
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Mauricio Benjamin — MIT License
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.annotate", "content.code.copy", "content.tabs.link", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
