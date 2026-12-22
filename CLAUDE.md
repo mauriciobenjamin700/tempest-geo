@@ -81,8 +81,18 @@ reescreva comentário inline como docstring. Porte o teste junto para
 
 Igual ao `tempest-common`, local: `make release VERSION=X.Y.Z SUBJECT="..."`
 → `git push origin main && git push origin vX.Y.Z` → `make publish
-VERSION=X.Y.Z` (com `UV_PUBLISH_TOKEN` do projeto `tempest-geo`) →
-`make docs-deploy`. `make publish DRY_RUN=1` ensaia sem token. `make smoke`
+VERSION=X.Y.Z` → `make docs-deploy`. O token do PyPI (do projeto
+`tempest-geo`) é digitado no prompt oculto ou chega por uma linha do stdin —
+`grep -oP '^UV_PUBLISH_TOKEN_TEMPEST_ACCOUNT=\K.*' ~/.config/tempest/pypi.env
+| make publish VERSION=X.Y.Z` — e **nunca é exportado**: o script recusa
+começar com `UV_PUBLISH_TOKEN` no ambiente (também com `DRY_RUN=1`), porque o
+audit, o build e o `twine` rodam código que o `uv.lock` não fixa e leriam o
+token pelo `/proc/<pid>/environ`. Ele fica em memória e só o filho `uv
+publish` o recebe; todo outro filho nasce sem a variável e com `/dev/null` no
+stdin, e o smoke da publicação instala as dependências de um `uv export
+--locked` com `--require-hashes` e a wheel com `--no-deps`. Guards:
+`tests/test_publish_guard.py` e `tests/test_publish_token_guard.py` (porte do
+SDK, auditoria run-2). `make publish DRY_RUN=1` ensaia sem token. `make smoke`
 instala o wheel numa venv limpa e roda `scripts/smoke.py` (frameworks
 recusados, raiz sem submódulo, todo módulo importa, dados do Brasil no
 wheel). Sem `.github/workflows/` e sem Dependabot
