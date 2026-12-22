@@ -232,6 +232,26 @@ Each preposition triggers one over the whole index; a long phrase full of
 ``"de"`` would otherwise scan it dozens of times.
 """
 
+TRIP_FUZZY_CACHE_MAX_ENTRIES: int = 4096
+"""Similarity results one :class:`~tempest_geo.TripCityIndex` remembers.
+
+The country index lives as long as the process, and every distinct phrase a
+caller sends adds entries; past this many, the least recently used is
+evicted. :data:`TRIP_MAX_FUZZY_LOOKUPS` bounds the work of one phrase, this
+bounds the memory of all of them.
+"""
+
+TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS: int = 64
+"""Pieces longer than this are matched but never remembered.
+
+A :class:`difflib.SequenceMatcher` ratio is at most ``2n / (L + n)`` for a
+piece of ``L`` characters and a name of ``n``, so reaching
+:data:`TRIP_FUZZY_CUTOFF` needs ``L <= 1.381 n``; the longest name of the
+country index has 32 characters (``"vila bela da santissima trindade"``),
+so no piece above 44 can match. Skipping the memo for them never changes an
+answer, and keeps a caller's long tokens out of the process.
+"""
+
 __all__: list[str] = [
     "DAY_AFTER_TOMORROW",
     "DAY_WORD",
@@ -254,6 +274,8 @@ __all__: list[str] = [
     "STATE_QUALIFIERS",
     "TODAY_WORDS",
     "TOMORROW_WORD",
+    "TRIP_FUZZY_CACHE_MAX_ENTRIES",
+    "TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS",
     "TRIP_FUZZY_CANDIDATE_CUTOFF",
     "TRIP_FUZZY_CUTOFF",
     "TRIP_FUZZY_MIN_CHARS",

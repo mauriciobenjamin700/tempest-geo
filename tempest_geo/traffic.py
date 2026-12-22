@@ -48,7 +48,7 @@ import statistics
 import time
 from collections import deque
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
 
@@ -56,6 +56,7 @@ from pydantic import AwareDatetime, Field
 from tempest_common.fields import NonNegativeFloatField
 from tempest_common.schemas import BaseSchema
 
+from tempest_geo._traffic_state import _Fix, _Sample, _Trip
 from tempest_geo.cache import _GeocodeRedisClient
 from tempest_geo.live import LivePositionSchema
 from tempest_geo.map_matching import (
@@ -128,6 +129,13 @@ class TrafficPrivacy:
             above it are discarded.
         min_edge_coverage_m (float): Least distance driven on an edge for a
             pass to become a speed sample.
+        max_pending_fixes (int): Most positions one trip may hold while they
+            wait to be far enough behind the device. A device that keeps
+            reporting near one spot (parked, or a publisher flooding one
+            coordinate) never releases them; past this many the trip ends
+            as :meth:`TrafficAggregator.end_trip` would, and the next
+            position starts a new one. The default is an hour of 1 Hz
+            fixes.
     """
 
     min_devices: int = 5
@@ -137,6 +145,7 @@ class TrafficPrivacy:
     max_accuracy_m: float = 50.0
     max_speed_kmh: float = 200.0
     min_edge_coverage_m: float = 10.0
+    max_pending_fixes: int = 3600
 
     def __post_init__(self) -> None:
         """Validate the rules.
@@ -144,7 +153,8 @@ class TrafficPrivacy:
         Raises:
             ValueError: When ``min_devices`` is below
                 :data:`TRAFFIC_MIN_DEVICES_FLOOR`, ``window_seconds`` is
-                below 1, or a distance, speed or time is not positive.
+                below 1, a distance, speed or time is not positive, or
+                ``max_pending_fixes`` is below 1.
         """
         if self.min_devices < TRAFFIC_MIN_DEVICES_FLOOR:
             raise ValueError(
@@ -163,6 +173,8 @@ class TrafficPrivacy:
                 raise ValueError(f"{name} must be positive")
         if self.min_edge_coverage_m < 0:
             raise ValueError("min_edge_coverage_m must be >= 0")
+        if self.max_pending_fixes < 1:
+            raise ValueError("max_pending_fixes must be at least 1")
 
 
 DEFAULT_TRAFFIC_PRIVACY: Final[TrafficPrivacy] = TrafficPrivacy()
@@ -384,67 +396,6 @@ class RedisTrafficSnapshotStore:
             return None
 
 
-@dataclass(slots=True)
-class _Fix:
-    """One kept position, on the graph's plane.
-
-    Attributes:
-        x (float): Plane x, metres.
-        y (float): Plane y, metres.
-        t (float): Device time, epoch seconds.
-        coordinate (Coordinate): The position.
-    """
-
-    x: float
-    y: float
-    t: float
-    coordinate: Coordinate
-
-
-@dataclass(slots=True)
-class _Trip:
-    """In-memory state of one device's trip. Never stored, never exposed.
-
-    Attributes:
-        origin (tuple[float, float]): Where the trip started, plane metres.
-        last (_Fix): Latest kept position (for outliers and the end trim).
-        seen_at (float): Server time of the latest position, for the gap.
-        pending (list[_Fix]): Positions waiting to be far enough behind.
-        tail (_Fix | None): Last aggregated position, to join the next
-            stretch to the previous one.
-        carry (dict[int, list[float]]): Distance and time on the edge the
-            device is on, not yet a sample.
-        cell (tuple[str, ...]): Quality cell of the trip (its coarse
-            dimension values), when quality is measured.
-    """
-
-    origin: tuple[float, float]
-    last: _Fix
-    seen_at: float
-    pending: list[_Fix] = field(default_factory=list)
-    tail: _Fix | None = None
-    carry: dict[int, list[float]] = field(default_factory=dict)
-    cell: tuple[str, ...] = ()
-
-
-@dataclass(slots=True)
-class _Sample:
-    """One device's pass over one directed edge.
-
-    Attributes:
-        t (float): Device time of the pass.
-        epoch (int): Salt epoch of ``t``.
-        token (bytes): HMAC of the device pseudonym and the edge, under the
-            epoch salt.
-        speed_mps (float): Speed over the pass.
-    """
-
-    t: float
-    epoch: int
-    token: bytes
-    speed_mps: float
-
-
 def _speed_limit_kmh(raw: object) -> float | None:
     """Parse an OSM ``maxspeed`` into km/h.
 
@@ -600,7 +551,9 @@ class TrafficAggregator:
         implies a move faster than ``max_speed_kmh``; or it is within
         ``trim_radius_m`` of where the trip started. A position after
         ``trip_gap_seconds`` of silence ends the previous trip (its pending
-        stretch is dropped) and starts a new one.
+        stretch is dropped) and starts a new one. A trip holding more than
+        ``max_pending_fixes`` positions is ended here, as :meth:`end_trip`
+        would, so a device that never moves away cannot grow it forever.
 
         Args:
             device_id (str): The device (vehicle, phone). Hashed at once.
@@ -650,6 +603,8 @@ class TrafficAggregator:
         if math.hypot(x - trip.origin[0], y - trip.origin[1]) < p.trim_radius_m:
             return False
         trip.pending.append(fix)
+        if len(trip.pending) > p.max_pending_fixes:
+            self._finish(key, trip)
         return True
 
     def end_trip(self, device_id: str) -> None:
@@ -731,25 +686,31 @@ class TrafficAggregator:
             for f in chunk:
                 if not self.graph.candidates_near(f.x, f.y, radius, 1):
                     self._density.add(key, f.coordinate, f.t)
+        head = 0 if trip.tail is None else 1
         fixes = ([trip.tail] if trip.tail is not None else []) + chunk
-        if chunk and (len(fixes) >= 2 or self._quality is not None):
+        for segment in self._segments(fixes):
+            skip, head = min(head, len(segment)), max(0, head - len(segment))
+            if len(segment) == skip:
+                continue
+            if len(segment) < 2 and self._quality is None:
+                continue
             result = match_to_roads(
-                [f.coordinate for f in fixes],
+                [f.coordinate for f in segment],
                 self.graph,
                 self.match_options,
-                timestamps=[f.t for f in fixes],
+                timestamps=[f.t for f in segment],
             )
-            if len(fixes) >= 2:
-                self._accumulate(key, trip, fixes, result)
+            if len(segment) >= 2:
+                self._accumulate(key, trip, segment, result)
             if self._quality is not None:
                 self._quality.record(
                     self._clock(),
                     key,
                     trip.cell,
                     self.graph,
-                    [QualityTrackPoint(f.x, f.y, f.t) for f in fixes],
+                    [QualityTrackPoint(f.x, f.y, f.t) for f in segment],
                     result,
-                    skip=len(fixes) - len(chunk),
+                    skip=skip,
                 )
         if chunk:
             trip.tail = chunk[-1]
@@ -757,6 +718,39 @@ class TrafficAggregator:
             for directed, (dist, dt, t) in trip.carry.items():
                 self._emit(key, directed, dist, dt, t)
             trip.carry.clear()
+
+    def _segments(self, fixes: list[_Fix]) -> list[list[_Fix]]:
+        """Cut a stretch where a step is longer than a device can drive.
+
+        The matcher bounds each step's road search by the straight line
+        between the two fixes, and device time is whatever the publisher
+        says. A step longer than ``max_detour_m + 2 * radius_m`` plus
+        ``max_speed_kmh`` over ``min(dt, max_interval_s)`` would turn that
+        search into one over most of the graph; it is a chain break
+        instead, and each side is matched alone.
+
+        Args:
+            fixes (list[_Fix]): Positions, in time order.
+
+        Returns:
+            list[list[_Fix]]: The runs between breaks, in order.
+        """
+        o = self.match_options
+        speed = self.privacy.max_speed_kmh / 3.6
+        segments: list[list[_Fix]] = []
+        run: list[_Fix] = []
+        for f in fixes:
+            if run:
+                prev = run[-1]
+                elapsed = min(max(f.t - prev.t, 0.0), o.max_interval_s)
+                cap = o.max_detour_m + 2 * o.radius_m + speed * elapsed
+                if math.hypot(f.x - prev.x, f.y - prev.y) > cap:
+                    segments.append(run)
+                    run = []
+            run.append(f)
+        if run:
+            segments.append(run)
+        return segments
 
     def _accumulate(
         self,

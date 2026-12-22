@@ -73,6 +73,8 @@ from tempest_geo.trip_vocabulary import (
     STATE_QUALIFIERS,
     TODAY_WORDS,
     TOMORROW_WORD,
+    TRIP_FUZZY_CACHE_MAX_ENTRIES,
+    TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS,
     TRIP_FUZZY_CANDIDATE_CUTOFF,
     TRIP_FUZZY_CUTOFF,
     TRIP_FUZZY_MIN_CHARS,
@@ -151,7 +153,9 @@ class TripCityIndex:
             country does not, because ``"estou feliz"`` would be the town of
             Feliz (RS).
         fuzzy_cache (dict[tuple[str, int], tuple[float, tuple[str, ...]]]):
-            Similarity results already computed, per phrase and word count.
+            Similarity results already computed, per phrase and word count,
+            least recently used first; at most
+            :data:`~tempest_geo.trip_vocabulary.TRIP_FUZZY_CACHE_MAX_ENTRIES`.
     """
 
     by_name: dict[str, tuple[Municipality, ...]]
@@ -590,6 +594,12 @@ def _state_from(tokens: list[str], start: int) -> tuple[UFEnum | None, int]:
 def _closest(state: _Parse, phrase: str, size: int) -> tuple[float, tuple[str, ...]]:
     """Return the most similar names with ``size`` words, cached.
 
+    The memo is a least-recently-used cache bounded by
+    :data:`~tempest_geo.trip_vocabulary.TRIP_FUZZY_CACHE_MAX_ENTRIES`, and a
+    piece longer than
+    :data:`~tempest_geo.trip_vocabulary.TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS`
+    (which no name can reach) is never stored.
+
     Two steps. The typo index (:class:`~tempest_common.text.FuzzyIndex`)
     finds every name within
     :data:`~tempest_geo.trip_vocabulary.TRIP_FUZZY_CANDIDATE_CUTOFF`
@@ -612,26 +622,34 @@ def _closest(state: _Parse, phrase: str, size: int) -> tuple[float, tuple[str, .
         reaching it (a tie keeps all), or ``(0.0, ())`` below the cutoff.
     """
     index = state.index
+    cache = index.fuzzy_cache
     key = (phrase, size)
-    if key not in index.fuzzy_cache:
-        best = 0.0
-        names: list[str] = []
-        bucket = index.fuzzy.get(size)
-        hits = (
-            bucket.search(phrase, limit=None, cutoff=TRIP_FUZZY_CANDIDATE_CUTOFF)
-            if bucket is not None
-            else []
-        )
-        for hit in hits:
-            ratio = SequenceMatcher(None, phrase, hit.key).ratio()
-            if ratio < TRIP_FUZZY_CUTOFF:
-                continue
-            if ratio > best:
-                best, names = ratio, [hit.value]
-            elif ratio == best:
-                names.append(hit.value)
-        index.fuzzy_cache[key] = (best, tuple(names))
-    return index.fuzzy_cache[key]
+    cached = cache.pop(key, None)
+    if cached is not None:
+        cache[key] = cached
+        return cached
+    best = 0.0
+    names: list[str] = []
+    bucket = index.fuzzy.get(size)
+    hits = (
+        bucket.search(phrase, limit=None, cutoff=TRIP_FUZZY_CANDIDATE_CUTOFF)
+        if bucket is not None
+        else []
+    )
+    for hit in hits:
+        ratio = SequenceMatcher(None, phrase, hit.key).ratio()
+        if ratio < TRIP_FUZZY_CUTOFF:
+            continue
+        if ratio > best:
+            best, names = ratio, [hit.value]
+        elif ratio == best:
+            names.append(hit.value)
+    result = (best, tuple(names))
+    if len(phrase) <= TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS:
+        cache[key] = result
+        while len(cache) > TRIP_FUZZY_CACHE_MAX_ENTRIES:
+            del cache[next(iter(cache))]
+    return result
 
 
 def _match_city(

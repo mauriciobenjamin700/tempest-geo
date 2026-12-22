@@ -250,6 +250,22 @@ dispositivos e 36 km/h. O `min_devices` de verdade é 5 (o padrão); 2 aqui
 `audience`. Passe `quality=MatchQualityOptions()` para medir também a
 qualidade do encaixe (`aggregator.quality_snapshot()`).
 
+### Limites contra quem publica
+
+O `recorded_at` é escolhido pelo aparelho, então o agregador não confia nele
+para decidir quanto trabalho fazer:
+
+- Um passo entre duas posições mais longo do que `max_speed_kmh` cobre em
+  `min(dt, max_interval_s)` (mais `max_detour_m + 2 * radius_m` das
+  `RoadMatchOptions`) quebra a cadeia: cada lado é encaixado sozinho, e a
+  busca na malha nunca passa desse limite mais a folga do matcher (cerca
+  de 4 km nos padrões), por maior que seja a cidade. Um passo honesto de 800 m em 60 s
+  continua encaixado.
+- Uma viagem guarda no máximo `TrafficPrivacy.max_pending_fixes` posições
+  esperando ficar para trás (3600, uma hora a 1 Hz). Um aparelho que
+  publica sem sair do lugar chega ao limite e a viagem termina como em
+  `end_trip`; a próxima posição começa outra.
+
 ## Recapitulando
 
 - `EventPublisher` é o único contrato com o seu transporte (SSE, Channels,

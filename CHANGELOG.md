@@ -6,6 +6,30 @@ o [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Segurança
+
+- `TrafficAggregator` não deixa mais um publicador autorizado forçar uma
+  busca na malha inteira a cada flush. O `recorded_at` é do aparelho e só
+  precisava crescer: posições a quilômetros de distância, com horário
+  recuado, passavam no filtro de velocidade, e o map matching buscava num
+  raio igual ao salto (2,9 milhões de nós e 3,4 s para 22 posições numa
+  grade de 14 400 nós, contra 1 843 nós de uma viagem honesta). Agora um
+  passo mais longo que `max_speed_kmh` em `min(dt, max_interval_s)` (mais
+  `max_detour_m + 2 * radius_m`) quebra a cadeia antes do encaixe, e a busca
+  fica limitada a esse raio, igual em qualquer tamanho de malha
+  (`tests/geo/test_traffic_bounds.py`). Um passo honesto de 800 m em 60 s
+  continua encaixado; um passo maior que o limite deixa de virar amostra.
+- `TrafficPrivacy.max_pending_fixes` (padrão 3600): uma viagem que acumula
+  mais posições pendentes que isso termina como em `end_trip`. Antes, um
+  aparelho publicando sem sair do lugar crescia a lista sem limite, porque
+  o throttle do `LivePositionStore` não vale para o agregador.
+- `parse_trip_intent`: o cache de similaridade do `TripCityIndex`
+  (`fuzzy_cache`) virou LRU limitado a
+  `TRIP_FUZZY_CACHE_MAX_ENTRIES` (4096) e não guarda pedaço com mais de
+  `TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS` (64) caracteres, que nenhum nome
+  alcança. Antes, toda frase distinta ficava na memória do processo para
+  sempre, pelo índice do país em cache. O tipo de `fuzzy_cache` não mudou.
+
 ## [0.1.0] — 2026-12-20
 
 Primeira versão. O núcleo de geolocalização sem framework foi copiado do

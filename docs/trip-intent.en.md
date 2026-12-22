@@ -69,6 +69,16 @@ print(unknown.destination, unknown.unrecognized[TripRoleEnum.DESTINATION])  # No
 Choosing between candidates is your product's call: ask the user, use the
 state on their profile, or the closest one.
 
+## Index memory
+
+The country index lives as long as the process, and every distinct phrase
+that arrives computes similarities. The index keeps at most
+`TRIP_FUZZY_CACHE_MAX_ENTRIES` results (4096), dropping the least recently
+used, and never keeps a piece longer than
+`TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS` characters (64), which no name reaches.
+Both live in `tempest_geo.trip_vocabulary`. A public search endpoint can
+pass user text without the worker's memory growing without bound.
+
 ## Recap
 
 - `parse_trip_intent(text, today)` returns origin, destination, date and
