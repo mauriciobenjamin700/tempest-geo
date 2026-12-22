@@ -1532,6 +1532,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#tempest_geo.trip_vocabulary.TRIP_FUZZY_CACHE_MAX_ENTRIES" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TRIP_FUZZY_CACHE_MAX_ENTRIES
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.trip_vocabulary.TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2042,6 +2064,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#tempest_geo.trip_vocabulary.TRIP_FUZZY_CACHE_MAX_ENTRIES" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TRIP_FUZZY_CACHE_MAX_ENTRIES
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.trip_vocabulary.TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2235,7 +2279,9 @@ Feliz (RS).</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Similarity results already computed, per phrase and word count.</p>
+                <p>Similarity results already computed, per phrase and word count,
+least recently used first; at most
+:data:<code>~tempest_geo.trip_vocabulary.TRIP_FUZZY_CACHE_MAX_ENTRIES</code>.</p>
               </div>
             </td>
           </tr>
@@ -4178,6 +4224,64 @@ filter), and the ratio decides. <code>"pico"</code> -&gt; <code>"picos"</code> i
         <p>Similarity lookups one phrase may trigger.</p>
 <p>Each preposition triggers one over the whole index; a long phrase full of
 <code>"de"</code> would otherwise scan it dozens of times.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.trip_vocabulary.TRIP_FUZZY_CACHE_MAX_ENTRIES" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">TRIP_FUZZY_CACHE_MAX_ENTRIES</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.trip_vocabulary.TRIP_FUZZY_CACHE_MAX_ENTRIES" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">TRIP_FUZZY_CACHE_MAX_ENTRIES</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4096</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Similarity results one :class:<code>~tempest_geo.TripCityIndex</code> remembers.</p>
+<p>The country index lives as long as the process, and every distinct phrase a
+caller sends adds entries; past this many, the least recently used is
+evicted. :data:<code>TRIP_MAX_FUZZY_LOOKUPS</code> bounds the work of one phrase, this
+bounds the memory of all of them.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.trip_vocabulary.TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.trip_vocabulary.TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Pieces longer than this are matched but never remembered.</p>
+<p>A :class:<code>difflib.SequenceMatcher</code> ratio is at most <code>2n / (L + n)</code> for a
+piece of <code>L</code> characters and a name of <code>n</code>, so reaching
+:data:<code>TRIP_FUZZY_CUTOFF</code> needs <code>L &lt;= 1.381 n</code>; the longest name of the
+country index has 32 characters (<code>"vila bela da santissima trindade"</code>),
+so no piece above 44 can match. Skipping the memo for them never changes an
+answer, and keeps a caller's long tokens out of the process.</p>
 
     </div>
 

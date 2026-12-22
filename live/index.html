@@ -676,6 +676,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Trânsito da frota: TrafficAggregator">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#limites-contra-quem-publica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limites contra quem publica
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1181,6 +1198,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Trânsito da frota: TrafficAggregator">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#limites-contra-quem-publica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limites contra quem publica
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1438,6 +1472,21 @@ dispositivos e 36 km/h. O <code>min_devices</code> de verdade é 5 (o padrão); 
 (<code>InMemoryTrafficSnapshotStore</code>, <code>RedisTrafficSnapshotStore</code>) e avisa o
 <code>audience</code>. Passe <code>quality=MatchQualityOptions()</code> para medir também a
 qualidade do encaixe (<code>aggregator.quality_snapshot()</code>).</p>
+<h3 id="limites-contra-quem-publica">Limites contra quem publica<a class="headerlink" href="#limites-contra-quem-publica" title="Permanent link">&para;</a></h3>
+<p>O <code>recorded_at</code> é escolhido pelo aparelho, então o agregador não confia nele
+para decidir quanto trabalho fazer:</p>
+<ul>
+<li>Um passo entre duas posições mais longo do que <code>max_speed_kmh</code> cobre em
+  <code>min(dt, max_interval_s)</code> (mais <code>max_detour_m + 2 * radius_m</code> das
+  <code>RoadMatchOptions</code>) quebra a cadeia: cada lado é encaixado sozinho, e a
+  busca na malha nunca passa desse limite mais a folga do matcher (cerca
+  de 4 km nos padrões), por maior que seja a cidade. Um passo honesto de 800 m em 60 s
+  continua encaixado.</li>
+<li>Uma viagem guarda no máximo <code>TrafficPrivacy.max_pending_fixes</code> posições
+  esperando ficar para trás (3600, uma hora a 1 Hz). Um aparelho que
+  publica sem sair do lugar chega ao limite e a viagem termina como em
+  <code>end_trip</code>; a próxima posição começa outra.</li>
+</ul>
 <h2 id="recapitulando">Recapitulando<a class="headerlink" href="#recapitulando" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>EventPublisher</code> é o único contrato com o seu transporte (SSE, Channels,

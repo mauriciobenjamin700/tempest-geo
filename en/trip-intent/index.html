@@ -670,6 +670,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#index-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Index memory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recap" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1164,6 +1175,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#index-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Index memory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recap" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1247,6 +1269,14 @@ municipality explains goes to <code>unrecognized</code> instead of vanishing:</p
 </code></pre></div>
 <p>Choosing between candidates is your product's call: ask the user, use the
 state on their profile, or the closest one.</p>
+<h2 id="index-memory">Index memory<a class="headerlink" href="#index-memory" title="Permanent link">&para;</a></h2>
+<p>The country index lives as long as the process, and every distinct phrase
+that arrives computes similarities. The index keeps at most
+<code>TRIP_FUZZY_CACHE_MAX_ENTRIES</code> results (4096), dropping the least recently
+used, and never keeps a piece longer than
+<code>TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS</code> characters (64), which no name reaches.
+Both live in <code>tempest_geo.trip_vocabulary</code>. A public search endpoint can
+pass user text without the worker's memory growing without bound.</p>
 <h2 id="recap">Recap<a class="headerlink" href="#recap" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>parse_trip_intent(text, today)</code> returns origin, destination, date and

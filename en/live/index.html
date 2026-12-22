@@ -650,6 +650,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Fleet traffic: TrafficAggregator">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#limits-against-the-publisher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits against the publisher
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1183,6 +1200,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Fleet traffic: TrafficAggregator">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#limits-against-the-publisher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits against the publisher
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1441,6 +1475,21 @@ example short.</p>
 (<code>InMemoryTrafficSnapshotStore</code>, <code>RedisTrafficSnapshotStore</code>) and tells the
 <code>audience</code>. Pass <code>quality=MatchQualityOptions()</code> to also measure the
 matching quality (<code>aggregator.quality_snapshot()</code>).</p>
+<h3 id="limits-against-the-publisher">Limits against the publisher<a class="headerlink" href="#limits-against-the-publisher" title="Permanent link">&para;</a></h3>
+<p><code>recorded_at</code> is chosen by the device, so the aggregator does not trust it
+to decide how much work to do:</p>
+<ul>
+<li>A step between two positions longer than <code>max_speed_kmh</code> covers in
+  <code>min(dt, max_interval_s)</code> (plus <code>max_detour_m + 2 * radius_m</code> of the
+  <code>RoadMatchOptions</code>) breaks the chain: each side is matched alone, and the
+  road search never goes past that bound plus the matcher's slack (about
+  4 km at the defaults), however large the city. An honest 800 m step in 60 s is still
+  matched.</li>
+<li>A trip holds at most <code>TrafficPrivacy.max_pending_fixes</code> positions waiting
+  to fall behind (3600, an hour at 1 Hz). A device that keeps publishing
+  without leaving its spot reaches the cap and the trip ends as with
+  <code>end_trip</code>; the next position starts a new one.</li>
+</ul>
 <h2 id="recap">Recap<a class="headerlink" href="#recap" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>EventPublisher</code> is the only contract with your transport (SSE,

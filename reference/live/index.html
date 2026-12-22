@@ -3923,6 +3923,23 @@ pass to become a speed sample.</p>
               </div>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.traffic.TrafficPrivacy.max_pending_fixes">max_pending_fixes</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Most positions one trip may hold while they
+wait to be far enough behind the device. A device that keeps
+reporting near one spot (parked, or a publisher flooding one
+coordinate) never releases them; past this many the trip ends
+as :meth:<code>TrafficAggregator.end_trip</code> would, and the next
+position starts a new one. The default is an hour of 1 Hz
+fixes.</p>
+              </div>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -5008,7 +5025,9 @@ await inside, so under asyncio they never interleave.</p>
 implies a move faster than <code>max_speed_kmh</code>; or it is within
 <code>trim_radius_m</code> of where the trip started. A position after
 <code>trip_gap_seconds</code> of silence ends the previous trip (its pending
-stretch is dropped) and starts a new one.</p>
+stretch is dropped) and starts a new one. A trip holding more than
+<code>max_pending_fixes</code> positions is ended here, as :meth:<code>end_trip</code>
+would, so a device that never moves away cannot grow it forever.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>

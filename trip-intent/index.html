@@ -556,6 +556,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#memoria-do-indice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memória do índice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recapitulando" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1162,6 +1173,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#memoria-do-indice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memória do índice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recapitulando" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1244,6 +1266,15 @@ nenhum município explica vai para <code>unrecognized</code>, em vez de sumir:</
 </code></pre></div>
 <p>A decisão entre candidatos é do seu produto: perguntar ao usuário, usar a
 UF do perfil, ou a mais próxima.</p>
+<h2 id="memoria-do-indice">Memória do índice<a class="headerlink" href="#memoria-do-indice" title="Permanent link">&para;</a></h2>
+<p>O índice do país vive o processo inteiro, e cada frase distinta que chega
+calcula similaridades. O índice guarda no máximo
+<code>TRIP_FUZZY_CACHE_MAX_ENTRIES</code> resultados (4096), descartando o usado há
+mais tempo, e nunca guarda um pedaço com mais de
+<code>TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS</code> caracteres (64), que nenhum nome alcança.
+Os dois ficam em <code>tempest_geo.trip_vocabulary</code>. Um endpoint de busca aberto
+ao público pode passar texto do usuário sem que a memória do worker cresça
+sem limite.</p>
 <h2 id="recapitulando">Recapitulando<a class="headerlink" href="#recapitulando" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>parse_trip_intent(texto, hoje)</code> devolve origem, destino, data e
