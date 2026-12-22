@@ -68,6 +68,17 @@ print(unknown.destination, unknown.unrecognized[TripRoleEnum.DESTINATION])  # No
 A decisão entre candidatos é do seu produto: perguntar ao usuário, usar a
 UF do perfil, ou a mais próxima.
 
+## Memória do índice
+
+O índice do país vive o processo inteiro, e cada frase distinta que chega
+calcula similaridades. O índice guarda no máximo
+`TRIP_FUZZY_CACHE_MAX_ENTRIES` resultados (4096), descartando o usado há
+mais tempo, e nunca guarda um pedaço com mais de
+`TRIP_FUZZY_CACHE_MAX_PHRASE_CHARS` caracteres (64), que nenhum nome alcança.
+Os dois ficam em `tempest_geo.trip_vocabulary`. Um endpoint de busca aberto
+ao público pode passar texto do usuário sem que a memória do worker cresça
+sem limite.
+
 ## Recapitulando
 
 - `parse_trip_intent(texto, hoje)` devolve origem, destino, data e

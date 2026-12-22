@@ -251,6 +251,22 @@ example short.
 `audience`. Pass `quality=MatchQualityOptions()` to also measure the
 matching quality (`aggregator.quality_snapshot()`).
 
+### Limits against the publisher
+
+`recorded_at` is chosen by the device, so the aggregator does not trust it
+to decide how much work to do:
+
+- A step between two positions longer than `max_speed_kmh` covers in
+  `min(dt, max_interval_s)` (plus `max_detour_m + 2 * radius_m` of the
+  `RoadMatchOptions`) breaks the chain: each side is matched alone, and the
+  road search never goes past that bound plus the matcher's slack (about
+  4 km at the defaults), however large the city. An honest 800 m step in 60 s is still
+  matched.
+- A trip holds at most `TrafficPrivacy.max_pending_fixes` positions waiting
+  to fall behind (3600, an hour at 1 Hz). A device that keeps publishing
+  without leaving its spot reaches the cap and the trip ends as with
+  `end_trip`; the next position starts a new one.
+
 ## Recap
 
 - `EventPublisher` is the only contract with your transport (SSE,
