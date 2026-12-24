@@ -9,12 +9,19 @@ injected by the caller (leviathan pattern), so this module never imports
     The public ``nominatim.openstreetmap.org`` requires a descriptive
     ``User-Agent`` and caps you at ~1 request/second. Pass your own
     ``user_agent`` and self-host for anything at scale.
+
+`RetryingGeocoder` wraps any backend and asks again after a transport error
+or a transient status, waiting as long as the server's ``Retry-After`` says.
 """
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import math
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 from pydantic import ValidationError
@@ -28,9 +35,15 @@ from tempest_geo.schemas import (
 
 if TYPE_CHECKING:
     import httpx
+    from tempest_common.http import RetryPolicy
+
+_LOGGER: logging.Logger = logging.getLogger(__name__)
 
 DEFAULT_NOMINATIM_BASE_URL: str = "https://nominatim.openstreetmap.org"
 """Public OSM Nominatim server. Rate-limited (~1 req/s), best-effort."""
+
+DEFAULT_MAX_RETRY_AFTER_SECONDS: float = 60.0
+"""Longest ``Retry-After`` :class:`RetryingGeocoder` waits before giving up."""
 
 _ADDRESS_CITY_KEYS: tuple[str, ...] = ("city", "town", "village", "municipality")
 
@@ -333,6 +346,214 @@ class NominatimBackend:
         )
 
 
+class RetryingGeocoder:
+    """A :class:`~tempest_geo.GeocodingBackend` that asks again when it may work.
+
+    Wraps any backend and repeats ``geocode`` and ``reverse`` after a
+    transport error (a refused or dropped connection, a timeout) or after a
+    status in ``policy.retry_statuses`` (``429``, ``500``, ``502``, ``503`` and
+    ``504`` by default). Everything else reaches the caller on the first
+    attempt: another ``4xx``, a body that does not parse, a bug. ``None`` is an
+    answer — the place was not found — so it is never retried.
+
+    The error is recognized wherever it is in the ``__cause__`` chain, because
+    :class:`~tempest_geo.NominatimBackend` raises ``RuntimeError`` *from* the
+    httpx error. A decorator that retries ``httpx.HTTPError`` around that
+    backend never fires. A backend of yours takes part in the retry when it
+    lets the httpx error through or raises its own ``from`` it.
+
+    Between attempts it waits ``policy.sleep_for(attempt)``, or the
+    ``Retry-After`` the server sent when that is longer. A ``Retry-After``
+    above ``max_retry_after_seconds`` ends the retries there: asking earlier
+    would disobey the server, and waiting would hold the caller.
+
+    Put the cache outside, so an answer that needed three attempts is stored
+    once: ``CachedGeocodingBackend(backend=RetryingGeocoder(...), store=...)``.
+
+    Example:
+
+        >>> geocoder = RetryingGeocoder(
+        ...     NominatimBackend(http_client=client, user_agent="my-app/1.0"),
+        ...     policy=RetryPolicy(max_attempts=3),
+        ... )
+        >>> await geocoder.geocode("Avenida Paulista")
+
+    Attributes:
+        policy (RetryPolicy): Attempt budget, backoff curve and the statuses
+            worth another attempt.
+        max_retry_after_seconds (float): Longest ``Retry-After`` honored.
+    """
+
+    def __init__(
+        self,
+        backend: GeocodingBackend,
+        *,
+        policy: RetryPolicy | None = None,
+        max_retry_after_seconds: float = DEFAULT_MAX_RETRY_AFTER_SECONDS,
+    ) -> None:
+        """Wrap a backend.
+
+        Args:
+            backend (GeocodingBackend): The backend that does the lookup.
+            policy (RetryPolicy | None): Attempt budget and backoff, from
+                ``tempest_common.http``. ``None`` uses ``RetryPolicy()``:
+                three attempts, 0.5 s doubling up to 8 s.
+            max_retry_after_seconds (float): Longest ``Retry-After`` worth
+                waiting for. A longer one raises the failure right away.
+
+        Raises:
+            ValueError: When ``policy.max_attempts`` is below ``1`` or
+                ``max_retry_after_seconds`` is negative.
+        """
+        if policy is None:
+            from tempest_common.http import RetryPolicy as DefaultRetryPolicy
+
+            policy = DefaultRetryPolicy()
+        if policy.max_attempts < 1:
+            raise ValueError("policy.max_attempts must be >= 1")
+        if max_retry_after_seconds < 0:
+            raise ValueError("max_retry_after_seconds must be >= 0")
+        self._backend: GeocodingBackend = backend
+        self.policy: RetryPolicy = policy
+        self.max_retry_after_seconds: float = max_retry_after_seconds
+
+    async def geocode(self, query: str) -> GeocodeResult | None:
+        """Resolve a free-text address/place, retrying transient failures.
+
+        Args:
+            query (str): Free-form address to resolve.
+
+        Returns:
+            GeocodeResult | None: The wrapped backend's answer.
+
+        Raises:
+            Exception: The wrapped backend's last error, as it raised it.
+        """
+        return await self._run("geocode", lambda: self._backend.geocode(query))
+
+    async def reverse(self, coordinate: Coordinate) -> GeocodeResult | None:
+        """Resolve a coordinate to a place, retrying transient failures.
+
+        Args:
+            coordinate (Coordinate): The point to reverse-geocode.
+
+        Returns:
+            GeocodeResult | None: The wrapped backend's answer.
+
+        Raises:
+            Exception: The wrapped backend's last error, as it raised it.
+        """
+        return await self._run("reverse", lambda: self._backend.reverse(coordinate))
+
+    async def _run(
+        self,
+        operation: str,
+        call: Callable[[], Awaitable[GeocodeResult | None]],
+    ) -> GeocodeResult | None:
+        """Call the backend until it answers, fails for good or runs out.
+
+        The log names the kind of failure and never its message: httpx writes
+        the request URL there, and the URL carries the address.
+
+        Args:
+            operation (str): The method name, for the log.
+            call (Callable[[], Awaitable[GeocodeResult | None]]): Starts one
+                attempt.
+
+        Returns:
+            GeocodeResult | None: The first answer.
+
+        Raises:
+            Exception: The last error, or the first one not worth repeating.
+        """
+        attempt = 1
+        while True:
+            try:
+                return await call()
+            except Exception as error:
+                failure = _transient_failure(error, self.policy)
+                if failure is None or attempt >= self.policy.max_attempts:
+                    raise
+                reason, retry_after = failure
+                if retry_after > self.max_retry_after_seconds:
+                    raise
+                delay = max(self.policy.sleep_for(attempt), retry_after)
+            _LOGGER.warning(
+                "RetryingGeocoder: %s failed on attempt %d/%d (%s); retrying in %.2fs",
+                operation,
+                attempt,
+                self.policy.max_attempts,
+                reason,
+                delay,
+            )
+            await asyncio.sleep(delay)
+            attempt += 1
+
+
+def _transient_failure(
+    error: BaseException, policy: RetryPolicy
+) -> tuple[str, float] | None:
+    """Tell whether an error is worth another attempt.
+
+    Looks at ``error`` and then down its ``__cause__`` chain for the first
+    httpx error. The transport errors that count are the ones
+    ``tempest_common.http.HTTPClient`` retries: timeouts (``ReadTimeout`` only
+    under ``policy.retry_on_read_timeout``), network errors and
+    ``RemoteProtocolError``.
+
+    Args:
+        error (BaseException): What the backend raised.
+        policy (RetryPolicy): Which statuses and timeouts count.
+
+    Returns:
+        tuple[str, float] | None: What failed, safe to log, and the seconds
+        the server asked to wait (``0.0`` when it did not say). ``None`` when
+        repeating the call would not help.
+    """
+    import httpx
+
+    cause: BaseException | None = error
+    while cause is not None and not isinstance(cause, httpx.HTTPError):
+        cause = cause.__cause__
+    if isinstance(cause, httpx.HTTPStatusError):
+        status = cause.response.status_code
+        if status not in policy.retry_statuses:
+            return None
+        return f"HTTP {status}", _retry_after_seconds(cause.response)
+    if isinstance(cause, httpx.ReadTimeout) and not policy.retry_on_read_timeout:
+        return None
+    if isinstance(
+        cause,
+        (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError),
+    ):
+        return type(cause).__name__, 0.0
+    return None
+
+
+def _retry_after_seconds(response: httpx.Response) -> float:
+    """Read ``Retry-After`` in either of its two forms.
+
+    Args:
+        response (httpx.Response): The response that asked to wait.
+
+    Returns:
+        float: Seconds from now, or ``0.0`` when the header is missing,
+        unreadable or in the past.
+    """
+    value = response.headers.get("Retry-After", "").strip()
+    try:
+        seconds = float(value)
+    except ValueError:
+        try:
+            when = parsedate_to_datetime(value)
+        except ValueError:
+            return 0.0
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=UTC)
+        seconds = (when - datetime.now(UTC)).total_seconds()
+    return max(seconds, 0.0) if math.isfinite(seconds) else 0.0
+
+
 def _normalize_country_codes(
     country_codes: Sequence[str] | str | None,
 ) -> str | None:
@@ -390,7 +611,9 @@ def _text(value: object) -> str | None:
 
 
 __all__: list[str] = [
+    "DEFAULT_MAX_RETRY_AFTER_SECONDS",
     "DEFAULT_NOMINATIM_BASE_URL",
     "GeocodingBackend",
     "NominatimBackend",
+    "RetryingGeocoder",
 ]

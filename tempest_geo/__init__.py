@@ -21,6 +21,7 @@ Layers, all sharing the same schemas:
   :func:`estimate_route_through` as the offline fallback), route geometry
   and distance/duration matrices; :class:`NominatimBackend` for forward and
   reverse geocoding. Both take an injected ``httpx.AsyncClient``.
+  :class:`RetryingGeocoder` wraps a geocoder with bounded retries.
 * **Caching**: :class:`CachedGeocodingBackend` wraps any
   :class:`GeocodingBackend` in front of a pluggable
   :class:`GeocodeCacheStore` — :class:`InMemoryGeocodeCacheStore` for tests
@@ -101,10 +102,14 @@ if TYPE_CHECKING:
     from tempest_geo.estimate import estimate_route_through as estimate_route_through
     from tempest_geo.estimate import estimate_travel as estimate_travel
     from tempest_geo.geocoding import (
+        DEFAULT_MAX_RETRY_AFTER_SECONDS as DEFAULT_MAX_RETRY_AFTER_SECONDS,
+    )
+    from tempest_geo.geocoding import (
         DEFAULT_NOMINATIM_BASE_URL as DEFAULT_NOMINATIM_BASE_URL,
     )
     from tempest_geo.geocoding import GeocodingBackend as GeocodingBackend
     from tempest_geo.geocoding import NominatimBackend as NominatimBackend
+    from tempest_geo.geocoding import RetryingGeocoder as RetryingGeocoder
     from tempest_geo.geometry import bounding_box as bounding_box
     from tempest_geo.geometry import destination_point as destination_point
     from tempest_geo.geometry import initial_bearing as initial_bearing
@@ -344,6 +349,7 @@ _LAZY_ATTRIBUTES: dict[str, str] = {
     "DEFAULT_LIVE_POSITION_KEY_PREFIX": "tempest_geo.live",
     "DEFAULT_LIVE_POSITION_MIN_DISTANCE_M": "tempest_geo.live",
     "DEFAULT_LIVE_POSITION_TTL_SECONDS": "tempest_geo.live",
+    "DEFAULT_MAX_RETRY_AFTER_SECONDS": "tempest_geo.geocoding",
     "DEFAULT_MODE_DURATION_FACTORS": "tempest_geo.estimate",
     "DEFAULT_MODE_PROFILES": "tempest_geo.routing",
     "DEFAULT_NOMINATIM_BASE_URL": "tempest_geo.geocoding",
@@ -431,6 +437,7 @@ _LAZY_ATTRIBUTES: dict[str, str] = {
     "road_graph_from_overpass": "tempest_geo.osm",
     "ROAD_GRID_CELL_M": "tempest_geo.road_graph",
     "ROAD_MATCH_DEFAULTS": "tempest_geo.map_matching",
+    "RetryingGeocoder": "tempest_geo.geocoding",
     "RoadCandidate": "tempest_geo.road_graph",
     "RoadCandidateSchema": "tempest_geo.road_inference",
     "RoadEdge": "tempest_geo.road_graph",
@@ -513,6 +520,7 @@ __all__: list[str] = [
     "DEFAULT_LIVE_POSITION_KEY_PREFIX",
     "DEFAULT_LIVE_POSITION_MIN_DISTANCE_M",
     "DEFAULT_LIVE_POSITION_TTL_SECONDS",
+    "DEFAULT_MAX_RETRY_AFTER_SECONDS",
     "DEFAULT_MODE_DURATION_FACTORS",
     "DEFAULT_MODE_PROFILES",
     "DEFAULT_NOMINATIM_BASE_URL",
@@ -584,6 +592,7 @@ __all__: list[str] = [
     "QualityTrackPoint",
     "RedisGeocodeCacheStore",
     "RedisTrafficSnapshotStore",
+    "RetryingGeocoder",
     "RoadCandidate",
     "RoadCandidateSchema",
     "RoadEdge",

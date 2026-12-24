@@ -6,6 +6,18 @@ o [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado
+
+- `RetryingGeocoder`: embrulha qualquer `GeocodingBackend` e repete `geocode`
+  e `reverse` depois de erro de transporte ou de status transitório
+  (`RetryPolicy` do `tempest-common`), esperando o `Retry-After` do servidor
+  até `max_retry_after_seconds` (`DEFAULT_MAX_RETRY_AFTER_SECONDS`, 60).
+  Outro `4xx` falha na primeira tentativa, e `None` não é repetido
+  (`tests/geo/test_geocoding_retry.py`). Substitui a receita que decorava o
+  `geocode` com `async_retry` sobre `httpx.HTTPError`: em volta do
+  `NominatimBackend` ela nunca repetia, porque ele levanta `RuntimeError`
+  ([tempest-fastapi-sdk#1208](https://github.com/mauriciobenjamin700/tempest-fastapi-sdk/issues/1208)).
+
 ## [0.2.0] — 2026-12-22
 
 ### Segurança

@@ -43,7 +43,7 @@ Todo nome público sai da raiz, `tempest_geo`, como em
 | --- | --- |
 | [Distância e geometria](distance.md) | `Coordinate`, `haversine_km`, `within_radius`, `nearest`, `bounding_box`, `point_in_polygon`, `cell_for` |
 | [Rotas e OSRM](routing.md) | `estimate_travel`, `OSRMBackend`, `estimate_route_through`, `TravelModeEnum` |
-| [Geocoding](geocoding.md) | `NominatimBackend`, `CachedGeocodingBackend`, `OverpassPlacesBackend` |
+| [Geocoding](geocoding.md) | `NominatimBackend`, `RetryingGeocoder`, `CachedGeocodingBackend`, `OverpassPlacesBackend` |
 | [Map matching e qualidade](map-matching.md) | `RoadGraph`, `road_graph_from_overpass`, `match_to_roads`, `MatchQualityTracker` |
 | [Mapa do Brasil e municípios](brazil.md) | `municipality_by_name`, `find_municipalities_in_text`, `uf_at`, `render_br_map_svg`, `BRLocationSchema` |
 | [Tráfego e posição ao vivo](live.md) | `LivePositionStore`, `TrafficAggregator`, `EventPublisher` |
