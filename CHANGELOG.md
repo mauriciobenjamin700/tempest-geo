@@ -6,6 +6,8 @@ o [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-24
+
 ### Adicionado
 
 - `RetryingGeocoder`: embrulha qualquer `GeocodingBackend` e repete `geocode`
