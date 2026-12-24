@@ -301,7 +301,7 @@ if TYPE_CHECKING:
     from tempest_geo.trip_intent import build_trip_city_index as build_trip_city_index
     from tempest_geo.trip_intent import parse_trip_intent as parse_trip_intent
 
-__version__: str = "0.2.0"
+__version__: str = "0.3.0"
 
 _LAZY_ATTRIBUTES: dict[str, str] = {
     "AudienceResolver": "tempest_geo.live",
