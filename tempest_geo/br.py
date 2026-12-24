@@ -178,9 +178,9 @@ async def resolve_br_coordinate(
     A geocoder failure is not an error here: any exception from
     ``geocoder.geocode`` is logged at ``WARNING`` (with the traceback) and
     the chain moves to the next step, so the worst outcome is the state
-    centroid. Retrying belongs **on the geocoder you inject** — wrap its
-    ``geocode`` with :func:`~tempest_common.http.async_retry` — because this
-    function only sees the failure after your retries are spent.
+    centroid. Retrying belongs **on the geocoder you inject** — wrap it in
+    :class:`~tempest_geo.RetryingGeocoder` — because this function only sees
+    the failure after your retries are spent.
 
     Args:
         geocoder (GeocodingBackend | None): The backend for steps 1 and 2.

@@ -67,6 +67,66 @@ asyncio.run(main())
 
 Nada encontrado é `None`. Falha de rede ou status de erro é `RuntimeError`.
 
+## Tentar de novo quando o servidor falha
+
+Uma conexão recusada ou um `429` costuma passar em segundos.
+`RetryingGeocoder` embrulha qualquer `GeocodingBackend` e repete o `geocode`
+e o `reverse` nesses casos. Aqui o servidor recusa a primeira requisição e
+pede um segundo de espera:
+
+```python
+import asyncio
+
+import httpx
+from tempest_common.http import RetryPolicy
+
+from tempest_geo import NominatimBackend, RetryingGeocoder
+
+calls: list[str] = []
+
+
+def nominatim(request: httpx.Request) -> httpx.Response:
+    calls.append(request.url.path)
+    if len(calls) == 1:
+        return httpx.Response(429, headers={"Retry-After": "1"})
+    return httpx.Response(
+        200, json=[{"lat": "-23.5613", "lon": "-46.6565", "display_name": "Paulista"}]
+    )
+
+
+async def main() -> None:
+    async with httpx.AsyncClient(transport=httpx.MockTransport(nominatim)) as client:
+        geocoder = RetryingGeocoder(
+            NominatimBackend(http_client=client, user_agent="my-app/1.0"),
+            policy=RetryPolicy(max_attempts=3),
+        )
+        found = await geocoder.geocode("Avenida Paulista")
+    print(found.display_name if found else None, len(calls))  # Paulista 2
+
+
+asyncio.run(main())
+```
+
+O que ele repete e o que não repete:
+
+| Aconteceu | Repete? |
+| --- | --- |
+| conexão recusada, conexão que cai, timeout | sim |
+| status em `policy.retry_statuses` (`429`, `500`, `502`, `503`, `504`) | sim |
+| outro `4xx` (`403` por falta de `User-Agent`, por exemplo) | não, falha na hora |
+| lugar não encontrado (`None`) | não, é a resposta |
+
+Entre as tentativas ele espera o que a `RetryPolicy` manda, ou o
+`Retry-After` do servidor quando for maior. Um `Retry-After` acima de
+`max_retry_after_seconds` (60 por padrão) encerra as tentativas ali: num job
+em segundo plano, aumente esse limite. Quando as tentativas acabam, sobe o
+último erro do backend, sem mudança.
+
+!!! tip "O erro do `NominatimBackend` é `RuntimeError`"
+    Por isso um decorator que repete `httpx.HTTPError` em volta dele nunca
+    dispara. O `RetryingGeocoder` procura o erro do httpx na causa
+    (`raise ... from`), então vale também para o seu backend.
+
 ## Cache na frente
 
 `CachedGeocodingBackend` embrulha qualquer `GeocodingBackend`. O `reverse`
@@ -123,6 +183,9 @@ falta de cache, nunca como erro para quem chamou. A
 [receita Django](recipes/django.md) mostra um store sobre o cache do
 Django.
 
+Para usar os dois, o cache fica por fora:
+`CachedGeocodingBackend(backend=RetryingGeocoder(...), store=...)`.
+
 ## Pontos de interesse
 
 `OverpassPlacesBackend` busca hospitais, farmácias, escolas... em volta de
@@ -153,6 +216,7 @@ print(places[0].name, places[0].categories)  # Farmácia Central ['pharmacy']
 
 - `NominatimBackend(http_client=..., user_agent=...)` para `geocode` e
   `reverse`.
+- `RetryingGeocoder` em volta do backend para passar por falha de rede e `429`.
 - `CachedGeocodingBackend` + um store (memória, Redis ou o seu) para não
   repetir a mesma pergunta.
 - `OverpassPlacesBackend` e `parse_overpass_places` para pontos de interesse.

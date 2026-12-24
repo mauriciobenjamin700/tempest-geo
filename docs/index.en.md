@@ -45,7 +45,7 @@ Every public name comes from the root, `tempest_geo`, as it does from
 | --- | --- |
 | [Distance and geometry](distance.md) | `Coordinate`, `haversine_km`, `within_radius`, `nearest`, `bounding_box`, `point_in_polygon`, `cell_for` |
 | [Routing and OSRM](routing.md) | `estimate_travel`, `OSRMBackend`, `estimate_route_through`, `TravelModeEnum` |
-| [Geocoding](geocoding.md) | `NominatimBackend`, `CachedGeocodingBackend`, `OverpassPlacesBackend` |
+| [Geocoding](geocoding.md) | `NominatimBackend`, `RetryingGeocoder`, `CachedGeocodingBackend`, `OverpassPlacesBackend` |
 | [Map matching and quality](map-matching.md) | `RoadGraph`, `road_graph_from_overpass`, `match_to_roads`, `MatchQualityTracker` |
 | [Brazil map and municipalities](brazil.md) | `municipality_by_name`, `find_municipalities_in_text`, `uf_at`, `render_br_map_svg`, `BRLocationSchema` |
 | [Traffic and live position](live.md) | `LivePositionStore`, `TrafficAggregator`, `EventPublisher` |
