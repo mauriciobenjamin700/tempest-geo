@@ -2619,9 +2619,9 @@ answers:</p>
 <p>A geocoder failure is not an error here: any exception from
 <code>geocoder.geocode</code> is logged at <code>WARNING</code> (with the traceback) and
 the chain moves to the next step, so the worst outcome is the state
-centroid. Retrying belongs <strong>on the geocoder you inject</strong> — wrap its
-<code>geocode</code> with :func:<code>~tempest_common.http.async_retry</code> — because this
-function only sees the failure after your retries are spent.</p>
+centroid. Retrying belongs <strong>on the geocoder you inject</strong> — wrap it in
+:class:<code>~tempest_geo.RetryingGeocoder</code> — because this function only sees
+the failure after your retries are spent.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>

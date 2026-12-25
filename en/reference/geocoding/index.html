@@ -977,6 +977,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tempest_geo.geocoding.DEFAULT_MAX_RETRY_AFTER_SECONDS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_MAX_RETRY_AFTER_SECONDS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tempest_geo.geocoding.GeocodingBackend" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1040,6 +1051,45 @@
         
           <li class="md-nav__item">
   <a href="#tempest_geo.geocoding.NominatimBackend.reverse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reverse
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.geocoding.RetryingGeocoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RetryingGeocoder
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RetryingGeocoder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.geocoding.RetryingGeocoder.geocode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        geocode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.geocoding.RetryingGeocoder.reverse" class="md-nav__link">
     <span class="md-ellipsis">
       
         reverse
@@ -1614,6 +1664,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tempest_geo.geocoding.DEFAULT_MAX_RETRY_AFTER_SECONDS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_MAX_RETRY_AFTER_SECONDS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tempest_geo.geocoding.GeocodingBackend" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1677,6 +1738,45 @@
         
           <li class="md-nav__item">
   <a href="#tempest_geo.geocoding.NominatimBackend.reverse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reverse
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest_geo.geocoding.RetryingGeocoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RetryingGeocoder
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RetryingGeocoder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.geocoding.RetryingGeocoder.geocode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        geocode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tempest_geo.geocoding.RetryingGeocoder.reverse" class="md-nav__link">
     <span class="md-ellipsis">
       
         reverse
@@ -2117,6 +2217,8 @@ injected by the caller (leviathan pattern), so this module never imports
 <code>User-Agent</code> and caps you at ~1 request/second. Pass your own
 <code>user_agent</code> and self-host for anything at scale.</p>
 </div>
+<p><code>RetryingGeocoder</code> wraps any backend and asks again after a transport error
+or a transient status, waiting as long as the server's <code>Retry-After</code> says.</p>
 
 
 
@@ -2156,6 +2258,30 @@ injected by the caller (leviathan pattern), so this module never imports
     <div class="doc doc-contents ">
 
         <p>Public OSM Nominatim server. Rate-limited (~1 req/s), best-effort.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="tempest_geo.geocoding.DEFAULT_MAX_RETRY_AFTER_SECONDS" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">DEFAULT_MAX_RETRY_AFTER_SECONDS</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#tempest_geo.geocoding.DEFAULT_MAX_RETRY_AFTER_SECONDS" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">DEFAULT_MAX_RETRY_AFTER_SECONDS</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">60.0</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Longest <code>Retry-After</code> :class:<code>RetryingGeocoder</code> waits before giving up.</p>
 
     </div>
 
@@ -2749,6 +2875,315 @@ exception instead of on httpx internals.</p>
 backend's own error type, so callers branch on one
 exception instead of on httpx internals.</p>
 </details>
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="tempest_geo.geocoding.RetryingGeocoder" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">RetryingGeocoder</span>
+
+
+<a href="#tempest_geo.geocoding.RetryingGeocoder" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>A :class:<code>~tempest_geo.GeocodingBackend</code> that asks again when it may work.</p>
+<p>Wraps any backend and repeats <code>geocode</code> and <code>reverse</code> after a
+transport error (a refused or dropped connection, a timeout) or after a
+status in <code>policy.retry_statuses</code> (<code>429</code>, <code>500</code>, <code>502</code>, <code>503</code> and
+<code>504</code> by default). Everything else reaches the caller on the first
+attempt: another <code>4xx</code>, a body that does not parse, a bug. <code>None</code> is an
+answer — the place was not found — so it is never retried.</p>
+<p>The error is recognized wherever it is in the <code>__cause__</code> chain, because
+:class:<code>~tempest_geo.NominatimBackend</code> raises <code>RuntimeError</code> <em>from</em> the
+httpx error. A decorator that retries <code>httpx.HTTPError</code> around that
+backend never fires. A backend of yours takes part in the retry when it
+lets the httpx error through or raises its own <code>from</code> it.</p>
+<p>Between attempts it waits <code>policy.sleep_for(attempt)</code>, or the
+<code>Retry-After</code> the server sent when that is longer. A <code>Retry-After</code>
+above <code>max_retry_after_seconds</code> ends the retries there: asking earlier
+would disobey the server, and waiting would hold the caller.</p>
+<p>Put the cache outside, so an answer that needed three attempts is stored
+once: <code>CachedGeocodingBackend(backend=RetryingGeocoder(...), store=...)</code>.</p>
+<p>Example:</p>
+<div class="highlight"><pre><span></span><code>&gt;&gt;&gt; geocoder = RetryingGeocoder(
+...     NominatimBackend(http_client=client, user_agent="my-app/1.0"),
+...     policy=RetryPolicy(max_attempts=3),
+... )
+&gt;&gt;&gt; await geocoder.geocode("Avenida Paulista")
+</code></pre></div>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.geocoding.RetryingGeocoder.policy">policy</span></code></td>
+            <td>
+                  <code><span title="tempest_common.http.RetryPolicy">RetryPolicy</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Attempt budget, backoff curve and the statuses
+worth another attempt.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="tempest_geo.geocoding.RetryingGeocoder.max_retry_after_seconds">max_retry_after_seconds</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Longest <code>Retry-After</code> honored.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.geocoding.RetryingGeocoder.geocode" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">geocode</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_geo.geocoding.RetryingGeocoder.geocode" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">geocode</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GeocodeResult</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Resolve a free-text address/place, retrying transient failures.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>query</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Free-form address to resolve.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="GeocodeResult (tempest_geo.schemas.GeocodeResult)" href="../geometry/#tempest_geo.schemas.GeocodeResult">GeocodeResult</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>GeocodeResult | None: The wrapped backend's answer.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="Exception">Exception</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The wrapped backend's last error, as it raised it.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tempest_geo.geocoding.RetryingGeocoder.reverse" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">reverse</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#tempest_geo.geocoding.RetryingGeocoder.reverse" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">reverse</span><span class="p">(</span><span class="n">coordinate</span><span class="p">:</span> <span class="n">Coordinate</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GeocodeResult</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Resolve a coordinate to a place, retrying transient failures.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>coordinate</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Coordinate (tempest_geo.schemas.Coordinate)" href="../geometry/#tempest_geo.schemas.Coordinate">Coordinate</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The point to reverse-geocode.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="GeocodeResult (tempest_geo.schemas.GeocodeResult)" href="../geometry/#tempest_geo.schemas.GeocodeResult">GeocodeResult</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>GeocodeResult | None: The wrapped backend's answer.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="Exception">Exception</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The wrapped backend's last error, as it raised it.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
 
     </div>
 
